@@ -5,7 +5,7 @@
 // tree (so uncommitted agent output is included):
 //   - duplicate files (identical content)
 //   - duplicated code blocks (normalized, line-window hashing)
-//   - files nothing seems to import (JS/TS and Python)
+//   - files nothing seems to import (JS/TS, Python, and Go internal packages)
 //   - declared dependencies nothing seems to import (npm and Python)
 //   - the biggest recent additions (from the snapshot)
 // It also lists dedicated tools (knip, depcheck, vulture, ...) that fit the
@@ -165,6 +165,79 @@ export function pyImports(text) {
   return out.filter(Boolean);
 }
 
+// Go: removes comments, keeping string and rune literals intact.
+const GO_TOKENS = /("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`[^`]*`)|\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/g;
+function goStripComments(text) {
+  return text.replace(GO_TOKENS, (m, literal) => literal ?? (m.startsWith('/*') ? ' ' : ''));
+}
+
+const GO_IMPORT_ONE = /^[ \t]*import[ \t]+(?:[^\s"`(]+[ \t]+)?["`]([^"`\n]+)["`]/gm;
+const GO_IMPORT_GROUP = /^[ \t]*import[ \t]*\(([^)]*)\)/gm;
+
+// Import paths in a Go file: `import "a"`, `import x "a"` and import ( ... )
+// blocks with `_`, `.` or named aliases.
+export function goImports(text, { stripped = false } = {}) {
+  const src = stripped ? text : goStripComments(text);
+  const out = [];
+  for (const m of src.matchAll(GO_IMPORT_ONE)) out.push(m[1]);
+  for (const m of src.matchAll(GO_IMPORT_GROUP)) for (const p of m[1].matchAll(/["`]([^"`\n]+)["`]/g)) out.push(p[1]);
+  return out;
+}
+
+// Does any file in the checkout, including ones codegrowth skips (generated
+// code such as wire_gen.go or *.pb.go), mention the import path as a string?
+function goPathAnywhere(root, importPath) {
+  const r = spawnSync('git', ['grep', '-q', '--untracked', '-F', '-e', `"${importPath}"`, '-e', `\`${importPath}\``, '--', '*.go'], { cwd: root, stdio: 'ignore', windowsHide: true });
+  return r.status === 0;
+}
+
+// Go source files in internal/ packages that nothing in the repo imports. A
+// package outside internal/ can be imported by other modules, so it is never
+// flagged. Package main, build-tagged files, cmd/, testdata/, test helper
+// packages and directories the go tool ignores (_x, .x) are skipped too.
+function unreferencedGoFiles(root, files) {
+  const modules = new Map(); // dir of go.mod -> module path
+  for (const f of files) {
+    if (posix.basename(f.path) !== 'go.mod') continue;
+    const m = /^\s*module\s+["`]?([^\s"`]+)/m.exec(f.text);
+    if (m) modules.set(posix.dirname(f.path), m[1]);
+  }
+  if (!modules.size) return [];
+
+  const imported = new Set();
+  const pkgs = new Map(); // dir -> { files, skip }
+  for (const f of files) {
+    if (ext(f.path) !== 'go') continue;
+    const src = goStripComments(f.text);
+    for (const p of goImports(src, { stripped: true })) imported.add(p);
+    if (f.category !== 'source' || /_test\.go$/.test(f.path)) continue;
+    const dir = posix.dirname(f.path);
+    if (!pkgs.has(dir)) pkgs.set(dir, { files: [], skip: false });
+    const pkg = pkgs.get(dir);
+    pkg.files.push(f);
+    const clause = /^\s*package\s+(\w+)/m.exec(src);
+    if (!clause || clause[1] === 'main' || /^\s*\/\/(go:build\s|\s*\+build\s)/m.test(f.text)) pkg.skip = true;
+  }
+
+  const out = [];
+  for (const [dir, pkg] of pkgs) {
+    if (pkg.skip) continue;
+    const segs = dir.split('/');
+    if (segs.some((s) => /^[._]/.test(s) || /^(cmd|testdata|vendor|examples?|tools|scripts)$/.test(s))) continue;
+    if (/test/i.test(segs[segs.length - 1])) continue; // testutil, footest ...
+    let modDir = dir;
+    while (!modules.has(modDir) && modDir !== '.') modDir = posix.dirname(modDir);
+    const mod = modules.get(modDir);
+    if (!mod) continue;
+    const rel = modDir === '.' ? dir : dir.slice(modDir.length + 1);
+    if (!rel.split('/').includes('internal')) continue;
+    const importPath = `${mod}/${rel}`;
+    if (imported.has(importPath) || goPathAnywhere(root, importPath)) continue;
+    for (const f of pkg.files) out.push({ path: f.path, lines: f.lines });
+  }
+  return out;
+}
+
 function stripExt(p) {
   return p.replace(/\.[^./]+$/, '');
 }
@@ -236,6 +309,7 @@ export function unreferencedFiles(root, files) {
     if (isPy && /if __name__ == ['"]__main__['"]/.test(f.text)) continue;
     out.push({ path: f.path, lines: f.lines });
   }
+  out.push(...unreferencedGoFiles(root, files));
   return out.sort((a, b) => b.lines - a.lines || a.path.localeCompare(b.path));
 }
 

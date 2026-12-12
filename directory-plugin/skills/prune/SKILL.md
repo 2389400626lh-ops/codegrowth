@@ -22,7 +22,7 @@ Check that the tool is there with `codegrowth --version`. If the command isn't f
    - `biggestAdditions`: files that grew most over the snapshot window (`since` names the start)
    - `duplicateFiles`: identical files, with `wasted` lines
    - `duplicateBlocks`: copy-pasted runs of code with file and line ranges
-   - `unreferencedFiles`: JS/TS/Python source files nothing seems to import
+   - `unreferencedFiles`: JS/TS/Python source files, and Go files in `internal/` packages, nothing seems to import
    - `unusedDependencies`: declared JavaScript or Python dependencies nothing seems to import
    - `tools`: dedicated analyzers that fit this stack and whether each one is present on this machine
 2. For each tool the output marks as present, you may run its `command` and fold its findings in. These are read-only analyzers. If a tool isn't present, leave it; name the tool once at the end so the user can look it up.
