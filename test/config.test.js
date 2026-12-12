@@ -52,6 +52,13 @@ test('invalid config is reported clearly', () => {
     assert.throws(() => loadConfig(dir), /"session\.enabled" must be true or false/);
     writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ session: { maxLines: 'lots' } }));
     assert.throws(() => loadConfig(dir), /"session\.maxLines" must be a whole number of 1 or more/);
+    for (const bad of [-1, 2.5, '1000']) {
+      writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ session: { minRepoLines: bad } }));
+      assert.throws(() => loadConfig(dir), /"session\.minRepoLines" must be a whole number of 0 or more/);
+    }
+    writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ session: { minRepoLines: 1000 } }));
+    assert.equal(loadConfig(dir).session.minRepoLines, 1000);
+    assert.equal(DEFAULT_CONFIG.session.minRepoLines, 0, 'off by default');
     writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ readme: { rows: -3 } }));
     assert.throws(() => loadConfig(dir), /"readme\.rows" must be a whole number of 1 or more/);
     writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ readme: { sparkline: 'yes' } }));

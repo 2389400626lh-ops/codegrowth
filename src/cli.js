@@ -213,10 +213,13 @@ async function runHook(event, io) {
     if (event === 'stop') startSession(root, config, sessionId, io.stateDir); // plugin enabled mid-session
     return 0;
   }
+  // session.minRepoLines: no warnings in repos that were smaller than that at session start.
+  const tiny = config.session.minRepoLines > 0 && state.baseLines < config.session.minRepoLines;
   const limit = sessionLimit(config, state);
   const m = measureSession(state, config);
   if (track && (event === 'stop' || event === 'session-end')) recordSession(root, sessionId, state, m);
   if (event === 'stop') {
+    if (tiny) return 0;
     const level = Math.floor(m.net / limit);
     if (warn && m.net > limit && level > (state.warnedLevel || 0)) {
       out(io, JSON.stringify({ systemMessage: `${sessionSummary(m, limit)} Consider /codegrowth:prune before adding more.` }));
@@ -225,7 +228,7 @@ async function runHook(event, io) {
     return 0;
   }
   if (event === 'session-end') {
-    if (warn && m.net > limit) out(io, JSON.stringify({ systemMessage: sessionSummary(m, limit) }));
+    if (warn && !tiny && m.net > limit) out(io, JSON.stringify({ systemMessage: sessionSummary(m, limit) }));
     endSession(sessionId, io.stateDir);
     return 0;
   }

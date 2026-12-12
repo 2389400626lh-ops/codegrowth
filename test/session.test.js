@@ -6,6 +6,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FixtureRepo, lines, T0 } from './fixture.js';
 import { main } from '../src/cli.js';
+import { loadHistory } from '../src/ai.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -146,6 +147,45 @@ test('session.maxPct lowers the limit to a share of the codebase', async () => {
     quiet.r.write({ 'src/x.ts': lines(20) });
     assert.equal((await hook('stop', quiet.r, quiet.state)).stdout, '');
   } finally { quiet.done(); }
+});
+
+test('session.minRepoLines keeps the hooks quiet in repos smaller than that', async () => {
+  // About 60 counted lines at session start, under the 1000-line minimum.
+  const tiny = setup({ session: { minRepoLines: 1000 }, ai: { track: true } });
+  try {
+    await hook('session-start', tiny.r, tiny.state);
+    tiny.r.write({ 'src/x.ts': lines(700) });
+    const stop = await hook('stop', tiny.r, tiny.state);
+    assert.equal(stop.code, 0);
+    assert.equal(stop.stdout, '', '+700 is over the 500-line limit, but the repo is too small to warn');
+    const end = await hook('session-end', tiny.r, tiny.state);
+    assert.equal(end.code, 0);
+    assert.equal(end.stdout, '');
+    assert.equal(loadHistory(tiny.r.dir)[0].net, 700, 'ai.track still records');
+  } finally { tiny.done(); }
+  const big = setup({ session: { minRepoLines: 50 } });
+  try {
+    await hook('session-start', big.r, big.state);
+    big.r.write({ 'src/x.ts': lines(700) });
+    assert.match((await hook('stop', big.r, big.state)).json.systemMessage, /\+700 lines .*over the 500-line limit/);
+  } finally { big.done(); }
+  const off = setup({ session: { minRepoLines: 0 } });
+  try {
+    await hook('session-start', off.r, off.state);
+    off.r.write({ 'src/x.ts': lines(700) });
+    assert.match((await hook('stop', off.r, off.state)).json.systemMessage, /over the 500-line limit/, '0 keeps the old behavior');
+  } finally { off.done(); }
+});
+
+test('session.minRepoLines counts a repo with no commits yet as empty', async () => {
+  const r = new FixtureRepo();
+  const state = mkdtempSync(join(tmpdir(), 'codegrowth-state-'));
+  try {
+    r.write({ '.codegrowth.json': JSON.stringify({ session: { minRepoLines: 1000 } }) });
+    await hook('session-start', r, state);
+    r.write({ 'src/x.ts': lines(700) });
+    assert.equal((await hook('stop', r, state)).stdout, '');
+  } finally { r.cleanup(); rmSync(state, { recursive: true, force: true }); }
 });
 
 test('plugin manifest, marketplace and hooks are well-formed', () => {

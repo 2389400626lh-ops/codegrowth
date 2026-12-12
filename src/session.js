@@ -75,8 +75,9 @@ export function startSession(root, config, sessionId, dir = stateDir()) {
     try { if (statSync(join(dir, f)).mtimeMs < weekAgo) rmSync(join(dir, f), { force: true }); } catch { /* ignore */ }
   }
   const state = { root, head, startedAt: new Date().toISOString(), files, warnedLevel: 0 };
-  // Only measure the whole codebase when a percentage limit asks for it.
-  if (config.session.maxPct > 0 && head) state.baseLines = linesAtHead(root, head, config);
+  // Only measure the whole codebase when a percentage limit or a minimum size
+  // asks for it. A repo with no commits yet has no counted lines.
+  if (config.session.maxPct > 0 || config.session.minRepoLines > 0) state.baseLines = head ? linesAtHead(root, head, config) : 0;
   writeFileSync(statePath(dir, sessionId), JSON.stringify(state));
   return state;
 }
