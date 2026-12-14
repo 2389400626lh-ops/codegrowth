@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Six SVG fixtures make README chart changes visible in review. CI also checks for overlapping labels in Chrome (#44).
 - `codegrowth help <command>` and `codegrowth <command> --help` now show that command’s usage and options (#149).
 - A CLI reference, [docs/cli.md](docs/cli.md), with an example for every command and option; a test keeps it in step with `--help` (#58).
 
