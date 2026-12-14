@@ -63,6 +63,8 @@ export const DEFAULT_CONFIG = Object.freeze({
     maxLines: 500,
     // Also warn past this % of the codebase, when that is lower (0 = off).
     maxPct: 0,
+    // Stay quiet in repos with fewer counted lines than this at session start (0 = off).
+    minRepoLines: 0,
   },
   ai: {
     // Opt-in: record how many lines each Claude Code session adds (kept in
@@ -168,6 +170,7 @@ function validate(c) {
   if (typeof c.session?.enabled !== 'boolean') problems.push('"session.enabled" must be true or false');
   if (!Number.isInteger(c.session?.maxLines) || c.session.maxLines < 1) problems.push('"session.maxLines" must be a whole number of 1 or more');
   if (c.session && (typeof c.session.maxPct !== 'number' || c.session.maxPct < 0 || c.session.maxPct > 100)) problems.push('"session.maxPct" must be a number from 0 to 100');
+  if (c.session && (!Number.isInteger(c.session.minRepoLines) || c.session.minRepoLines < 0)) problems.push('"session.minRepoLines" must be a whole number of 0 or more');
   if (typeof c.ai?.track !== 'boolean') problems.push('"ai.track" must be true or false');
   if (!Number.isInteger(c.ai?.days) || c.ai.days < 1 || c.ai.days > 365) problems.push('"ai.days" must be a whole number from 1 to 365');
   if (problems.length) throw new Error(`invalid ${CONFIG_FILE}:\n  - ${problems.join('\n  - ')}`);
