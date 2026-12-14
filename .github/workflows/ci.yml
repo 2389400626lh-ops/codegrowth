@@ -31,6 +31,11 @@ jobs:
         run: |
           node cli/codegrowth.js snapshot
           node cli/codegrowth.js check
+      - name: Check SVG labels in Chrome
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.64.0
+          CHROME_PATH=$(command -v google-chrome) node scripts/check-chart.js
 
   package:
     name: npm package
