@@ -26,7 +26,7 @@ If `node` isn't found, or the CLI prints `codegrowth needs Node 20 or newer`, te
    - `biggestAdditions`: files that grew most over the snapshot window (`since` names the start)
    - `duplicateFiles`: identical files, with `wasted` lines
    - `duplicateBlocks`: copy-pasted runs of code with file and line ranges
-   - `unreferencedFiles`: JS/TS/Python source files nothing seems to import
+   - `unreferencedFiles`: JS/TS/Python source files, and Go files in `internal/` packages, nothing seems to import
    - `unusedDependencies`: declared npm/Python dependencies nothing seems to import
    - `tools`: dedicated analyzers that fit this stack and whether they're installed
 2. For each tool with `installed: true`, run its `command` and fold its findings in. These are read-only analyzers. If a tool isn't installed, don't install it; mention its `install` command once at the end.

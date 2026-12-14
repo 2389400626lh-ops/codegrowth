@@ -22,6 +22,8 @@ npx codegrowth prune
 
 `.venv/`, `venv/`, `__pycache__/`, `*.egg-info/`, `target/`, `go.sum` and the other lock files are skipped.
 
+`prune` looks for files nothing imports in Python and in Go. In Go it flags only packages under `internal/` that no file in the repo imports, because any other package can be imported from outside the repo. It skips `package main`, `cmd/`, `testdata/`, test helper packages and files with build tags.
+
 ## Keep the README block with the Action
 
 The [GitHub Action](../usage.md#github-action) works the same in any language. Copy the workflow as it is: GitHub's runners already have Node, so your project needs no setup.
