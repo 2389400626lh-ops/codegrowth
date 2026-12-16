@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Checks what `npm publish` would ship: only the CLI, its sources and the
-// docs files, every relative import resolvable inside the package, and the
+// Checks what `npm publish` would ship: only the CLI, its sources, the config
+// schema and docs, every relative import resolvable inside the package, and the
 // packed CLI actually runs. Used in CI and before publishing.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -9,6 +9,7 @@ import { join, dirname, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SCHEMA = 'schema/codegrowth.schema.json';
 const ALLOWED = [/^cli\/[^/]+\.js$/, /^src\/[^/]+\.js$/, /^(README|CHANGELOG)\.md$/, /^LICENSE$/, /^package\.json$/];
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: 'utf8', shell: process.platform === 'win32' });
@@ -16,7 +17,8 @@ const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: 'utf8',
 export function checkFiles(files) {
   const problems = [];
   const set = new Set(files);
-  for (const f of files) if (!ALLOWED.some((re) => re.test(f))) problems.push(`unexpected file in package: ${f}`);
+  if (!set.has(SCHEMA)) problems.push('missing ' + SCHEMA);
+  for (const f of files) if (f !== SCHEMA && !ALLOWED.some((re) => re.test(f))) problems.push(`unexpected file in package: ${f}`);
   for (const f of files.filter((p) => p.endsWith('.js'))) {
     const text = readFileSync(join(ROOT, f), 'utf8');
     for (const m of text.matchAll(/(?:(?:^|\n)\s*import\s[^'"(]*|\bimport\(\s*)['"](\.{1,2}\/[^'"]+)['"]/g)) {

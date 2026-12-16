@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/nolawi/codegrowth/main/schema/codegrowth.schema.json",
+  "title": "codegrowth configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "patternProperties": { "^\\$": {} },
+  "properties": {
+    "points": { "type": "integer", "minimum": 2, "maximum": 52, "default": 8, "description": "Number of points to sample from git history." },
+    "by": { "type": "string", "enum": ["auto", "ago", "day", "tag", "week", "month", "commit"], "default": "auto", "description": "How to space the history points." },
+    "compareTo": { "type": "string", "enum": ["previous", "last-release"], "default": "previous", "description": "Compare with the start of the window or the newest release tag." },
+    "ignore": { "type": "array", "items": { "type": "string" }, "default": [], "description": "Extra gitignore-style globs to skip." },
+    "categories": {
+      "type": "object",
+      "description": "Globs that assign files to a category before the built-in rules run.",
+      "additionalProperties": false,
+      "patternProperties": { "^\\$": {} },
+      "properties": {
+        "source": { "type": "array", "items": { "type": "string" }, "default": [] },
+        "tests": { "type": "array", "items": { "type": "string" }, "default": [] },
+        "docs": { "type": "array", "items": { "type": "string" }, "default": [] },
+        "config": { "type": "array", "items": { "type": "string" }, "default": [] }
+      }
+    },
+    "maxFileBytes": { "type": "number", "exclusiveMinimum": 0, "default": 1000000, "description": "Skip files larger than this many bytes." },
+    "readme": {
+      "type": "object",
+      "description": "Where and how to show the growth summary.",
+      "additionalProperties": false,
+      "patternProperties": { "^\\$": {} },
+      "properties": {
+        "file": { "type": "string", "default": "README.md", "description": "Markdown file for the summary." },
+        "sparkline": { "type": "boolean", "default": true, "description": "Include a chart." },
+        "chart": { "type": "string", "enum": ["line", "area"], "default": "line", "description": "Draw separate lines or stacked areas." },
+        "svgDir": { "type": "string", "default": ".codegrowth", "description": "Directory for the SVG charts." },
+        "rows": { "type": "integer", "minimum": 1, "default": 5, "description": "Number of history rows to show." },
+        "alerts": { "type": "boolean", "default": true, "description": "Show the top growth alert under the summary." },
+        "offer": { "type": "boolean", "default": true, "description": "Offer to add the summary when it is missing." }
+      }
+    },
+    "alerts": {
+      "type": "object",
+      "description": "Growth alert thresholds and exceptions.",
+      "additionalProperties": false,
+      "patternProperties": { "^\\$": {} },
+      "properties": {
+        "maxGrowthPct": { "type": "number", "minimum": 0, "default": 25, "description": "Flag growth above this percentage in the latest interval." },
+        "baselineFactor": { "type": "number", "minimum": 0, "default": 2, "description": "Flag growth above this multiple of the usual pace." },
+        "testsVsSourceFactor": { "type": "number", "minimum": 0, "default": 1.5, "description": "Flag tests growing this many times faster than source." },
+        "concentrationPct": { "type": "number", "minimum": 0, "default": 60, "description": "Flag a directory with at least this percentage of the latest growth." },
+        "minLines": { "type": "number", "minimum": 0, "default": 200, "description": "Minimum change in lines for growth alerts." },
+        "minPct": { "type": "number", "minimum": 0, "default": 5, "description": "Minimum change as a percentage of the codebase." },
+        "maxNewDeps": { "type": "number", "minimum": 0, "default": 5, "description": "Flag more than this many new dependencies." },
+        "unusualFactor": { "type": "number", "minimum": 0, "default": 3, "description": "Mark changes above this multiple of the median pace. Set to 0 to disable." },
+        "disable": {
+          "type": "array",
+          "description": "Alert IDs to turn off.",
+          "items": { "type": "string", "enum": ["growth-spike", "above-baseline", "tests-outpace-source", "concentrated-growth", "deps-jump", "unusual-growth"] },
+          "default": []
+        }
+      }
+    },
+    "session": {
+      "type": "object",
+      "description": "Claude Code session warnings.",
+      "additionalProperties": false,
+      "patternProperties": { "^\\$": {} },
+      "properties": {
+        "enabled": { "type": "boolean", "default": true, "description": "Warn when a session exceeds its growth limit." },
+        "maxLines": { "type": "integer", "minimum": 1, "default": 500, "description": "Warn after this many lines are added." },
+        "maxPct": { "type": "number", "minimum": 0, "maximum": 100, "default": 0, "description": "Use this percentage of the codebase if lower than maxLines. Set to 0 to disable." },
+        "minRepoLines": { "type": "integer", "minimum": 0, "default": 0, "description": "Skip warnings for repos with fewer counted lines at session start." }
+      }
+    },
+    "ai": {
+      "type": "object",
+      "description": "Growth from Claude Code sessions.",
+      "additionalProperties": false,
+      "patternProperties": { "^\\$": {} },
+      "properties": {
+        "track": { "type": "boolean", "default": false, "description": "Record how many lines each session adds." },
+        "days": { "type": "integer", "minimum": 1, "maximum": 365, "default": 7, "description": "How many days of growth to report." }
+      }
+    }
+  }
+}
