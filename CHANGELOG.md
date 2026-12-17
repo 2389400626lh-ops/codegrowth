@@ -19,7 +19,6 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - codegrowth now needs Node 22 or newer (was 20). Node 20 is past its end of life and CI no longer tests it; on Node 20 the CLI and skills say to update, and the session hooks stay silent.
 - The contributor guide explains where to extend language support for classification, dependency counting, and prune checks (#195).
-
 - The directory plugin no longer ships a README. The Claude plugin directory kept refusing it for install steps it didn't contain, and the listing uses plugin.json's description.
 - The directory plugin's plugin.json drops `homepage`, and neither its README nor plugin.json names the README any more, after the Claude plugin directory refused both files again.
 - The directory plugin's README now only describes the two skills and the agent, and its plugin.json drops the `icon` path and the closing sentence about the command-line tool, after the Claude plugin directory still refused both files.
