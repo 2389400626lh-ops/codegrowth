@@ -15,9 +15,12 @@ All notable changes to this project are documented here. The format follows [Kee
 - A CLI reference, [docs/cli.md](docs/cli.md), with an example for every command and option; a test keeps it in step with `--help` (#58).
 - `prune` finds Go files nothing imports: packages under `internal/` that no file in the repo imports, matched against each `go.mod`'s module path. Packages outside `internal/`, `package main`, `cmd/`, `testdata/`, test helper packages and build-tagged files are never flagged. Rust is not covered yet (#34).
 - Dependency counts for Maven projects (`pom.xml`): each `<dependency>` counts once; those inside `<dependencyManagement>` (which only pins versions) or a `<plugin>`, and commented-out ones, don't (#190).
+- Dependency counts for Gradle projects (`build.gradle` and `build.gradle.kts`), excluding buildscript dependencies and platform version pins (#191).
 
 ### Changed
 
+- codegrowth now needs Node 22 or newer (was 20). Node 20 is past its end of life and CI no longer tests it; on Node 20 the CLI and skills say to update, and the session hooks stay silent.
+- The contributor guide explains where to extend language support for classification, dependency counting, and prune checks (#195).
 - The directory plugin no longer ships a README. The Claude plugin directory kept refusing it for install steps it didn't contain, and the listing uses plugin.json's description.
 - The directory plugin's plugin.json drops `homepage`, and neither its README nor plugin.json names the README any more, after the Claude plugin directory refused both files again.
 - The directory plugin's README now only describes the two skills and the agent, and its plugin.json drops the `icon` path and the closing sentence about the command-line tool, after the Claude plugin directory still refused both files.

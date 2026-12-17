@@ -31,7 +31,7 @@ That writes a short block (the chart above, for your repo) and two small SVGs in
 
 You can also ask Claude "is this repo growing too fast?", or run `/codegrowth:prune` to see what could be cut.
 
-Without Claude Code, run `npx codegrowth readme` inside any git repository, in any language, to write the same chart (or `npx codegrowth snapshot` to just look). You need Node 20 or newer, and nothing else.
+Without Claude Code, run `npx codegrowth readme` inside any git repository, in any language, to write the same chart (or `npx codegrowth snapshot` to just look). You need Node 22 or newer, and nothing else.
 
 ## Ways to use it
 
@@ -104,7 +104,7 @@ This repo's own block is at the [bottom of this page](#this-repo).
 
 | Where | Works? |
 |:--|:--|
-| Claude Code (macOS, Linux, Windows) | Yes: skills, agent and session hooks. Needs Node 20+ and git on your PATH. |
+| Claude Code (macOS, Linux, Windows) | Yes: skills, agent and session hooks. Needs Node 22+ and git on your PATH. |
 | Claude Code on the web | Yes, once you add the plugin to your claude.ai account. See [the usage guide](docs/usage.md#claude-code-on-the-web). |
 | Cowork with a folder connected | The skills, when the folder is a git repo and Node is available. |
 | claude.ai chat with no folder | No. There's no repo to measure. |
