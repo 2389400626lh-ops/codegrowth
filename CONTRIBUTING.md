@@ -20,7 +20,7 @@ For a false positive in `prune`, say which file or dependency was flagged and ho
 
 ## Development
 
-You need Node 20 or newer and git. There are no dependencies to install. Clone this repository, then from its folder:
+You need Node 22 or newer and git. There are no dependencies to install. Clone this repository, then from its folder:
 
 ```sh
 npm test                                  # all tests

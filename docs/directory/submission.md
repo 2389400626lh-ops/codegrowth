@@ -47,4 +47,4 @@ The full plugin at the repository root (bundled CLI plus session hooks) stays on
 - **Tool grants:** `allowed-tools: Read, Grep, Glob, LS` in both skills; the agent has the same four tools.
 - **Behavior:** the skills ask Claude to run the user's installed `codegrowth` command, which is read-only on git history, makes no network requests and reads no credentials. See "What runs on your machine" in the README.
 - **Privacy policy:** https://github.com/nolawi/codegrowth#what-runs-on-your-machine (also `privacyPolicyUrl` in plugin.json).
-- **Needs:** the `codegrowth` command from npm, Node 20+ and git on PATH.
+- **Needs:** the `codegrowth` command from npm, Node 22+ and git on PATH.

@@ -31,7 +31,7 @@ That writes a short block (the chart above, for your repo) and two small SVGs in
 
 You can also ask Claude "is this repo growing too fast?", or run `/codegrowth:prune` to see what could be cut.
 
-Without Claude Code, run `npx codegrowth readme` inside any git repository, in any language, to write the same chart (or `npx codegrowth snapshot` to just look). You need Node 20 or newer, and nothing else.
+Without Claude Code, run `npx codegrowth readme` inside any git repository, in any language, to write the same chart (or `npx codegrowth snapshot` to just look). You need Node 22 or newer, and nothing else.
 
 ## Ways to use it
 
@@ -117,7 +117,7 @@ This repo's own block is at the [bottom of this page](#this-repo).
 
 | Where | Works? |
 |:--|:--|
-| Claude Code (macOS, Linux, Windows) | Yes: skills, agent and session hooks. Needs Node 20+ and git on your PATH. On an older Node the hooks stay silent, and the skills tell you to install Node 20+ from [nodejs.org](https://nodejs.org/). |
+| Claude Code (macOS, Linux, Windows) | Yes: skills, agent and session hooks. Needs Node 22+ and git on your PATH. On an older Node the hooks stay silent, and the skills tell you to install Node 22+ from [nodejs.org](https://nodejs.org/). |
 | Claude Code on the web (cloud sessions) | Yes, once you add the plugin to your claude.ai account. A repo's `.claude/settings.json` doesn't install it there. See [the usage guide](docs/usage.md#claude-code-on-the-web). |
 | Cowork with a folder connected | The skills, when the folder is a git repo and Node is available. Session hooks are Claude Code only. |
 | claude.ai chat with no folder | No. There's no repo to measure, so the skills say so and suggest Claude Code. |
@@ -256,7 +256,7 @@ codegrowth reads each file straight from git (`git ls-tree` and `git cat-file`),
 
 - **History starts too recently.** Run `git rev-parse --is-shallow-repository` to check the clone. If it prints `true`, run `git fetch --unshallow` locally. In GitHub Actions, set `fetch-depth: 0` on the checkout step as shown in the [workflow example](#github-action).
 - **Project-specific generated files are counted.** Add their paths to `ignore` in [.codegrowth.json](#configuration), for example `"ignore": ["src/generated/"]`. This is useful for project-specific output that the built-in filters do not recognize.
-- **Claude Code session hooks are quiet.** Check that `node --version` works in the terminal that starts Claude Code and reports Node 20 or newer. In Claude Code, use `/hooks` to check that the plugin's hooks are loaded, then check the session warning settings in [the plugin section](#the-claude-code-plugin).
+- **Claude Code session hooks are quiet.** Check that `node --version` works in the terminal that starts Claude Code and reports Node 22 or newer. In Claude Code, use `/hooks` to check that the plugin's hooks are loaded, then check the session warning settings in [the plugin section](#the-claude-code-plugin).
 - **`readme --check` reports stale files after a commit.** Relative history points can change as time passes, and a new commit can also change the snapshot. Run `npx codegrowth readme`, review the generated changes, and commit them. [Issue #31](https://github.com/nolawi/codegrowth/issues/31) tracks the relative-label behavior.
 - **`prune` flags something that is used.** Keep it and [report a false positive](https://github.com/nolawi/codegrowth/issues/new?template=false_positive.yml) with the flagged path or dependency and how the project uses it.
 
