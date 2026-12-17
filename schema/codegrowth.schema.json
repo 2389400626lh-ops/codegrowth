@@ -9,6 +9,7 @@
     "points": { "type": "integer", "minimum": 2, "maximum": 52, "default": 8, "description": "Number of points to sample from git history." },
     "by": { "type": "string", "enum": ["auto", "ago", "day", "tag", "week", "month", "commit"], "default": "auto", "description": "How to space the history points." },
     "compareTo": { "type": "string", "enum": ["previous", "last-release"], "default": "previous", "description": "Compare with the start of the window or the newest release tag." },
+    "gitattributes": { "type": "boolean", "default": true },
     "ignore": { "type": "array", "items": { "type": "string" }, "default": [], "description": "Extra gitignore-style globs to skip." },
     "categories": {
       "type": "object",

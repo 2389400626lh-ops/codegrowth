@@ -18,6 +18,7 @@ export const DEFAULT_CONFIG = Object.freeze({
   // Extra paths to skip, gitignore-style globs. Vendored, generated and lock
   // files are already skipped by default.
   ignore: [],
+  gitattributes: true,
   // Extra globs that force a file into a category. Checked before the built-in rules.
   categories: { source: [], tests: [], docs: [], config: [] },
   // Files bigger than this are treated as data dumps and skipped.
@@ -149,6 +150,7 @@ function validate(c) {
   if (!Number.isInteger(c.points) || c.points < 2 || c.points > 52) problems.push('"points" must be an integer from 2 to 52');
   if (!['auto', 'ago', 'day', 'tag', 'week', 'month', 'commit'].includes(c.by)) problems.push('"by" must be one of auto, ago, day, tag, week, month, commit');
   if (!['previous', 'last-release'].includes(c.compareTo)) problems.push('"compareTo" must be "previous" or "last-release"');
+  if (typeof c.gitattributes !== 'boolean') problems.push('"gitattributes" must be true or false');
   if (!Array.isArray(c.ignore)) problems.push('"ignore" must be an array of globs');
   else if (c.ignore.some((entry) => typeof entry !== 'string')) problems.push('"ignore" entries must be strings');
   if (typeof c.maxFileBytes !== 'number' || !Number.isFinite(c.maxFileBytes) || c.maxFileBytes <= 0) problems.push('"maxFileBytes" must be a positive number');

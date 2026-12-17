@@ -3,13 +3,13 @@ import { lsTree, readBlobs, git } from './git.js';
 import { classify, countLines, CATEGORIES } from './classify.js';
 import { isManifest, countDeps } from './deps.js';
 import { fmtNum, fmtSigned, fmtPct, pctChange } from './format.js';
+import { attributeFor, treeAttributes } from './gitattributes.js';
 
-function measureTree(root, commit, config, cache, manifests) {
-  const entries = lsTree(root, commit);
+function measureTree(entries, rules, config, cache, manifests) {
   const files = new Map();
   const need = [];
   for (const e of entries) {
-    const category = classify(e.path, config);
+    const category = classify(e.path, config, attributeFor(e.path, rules));
     if (!category || e.size > config.maxFileBytes) continue;
     files.set(e.path, { sha: e.sha, category });
     if (!cache.has(e.sha)) need.push(e.sha);
@@ -28,8 +28,9 @@ export function diffCommits(root, config, baseRev, headRev = 'HEAD') {
   const cache = new Map();
   const texts = new Map();
   const manifests = new Set();
-  const a = measureTree(root, base, config, cache, manifests);
-  const b = measureTree(root, head, config, cache, manifests);
+  const trees = [lsTree(root, base), lsTree(root, head)];
+  const rules = treeAttributes(root, trees, config);
+  const [a, b] = trees.map((entries, i) => measureTree(entries, rules[i], config, cache, manifests));
   readBlobs(root, [...new Set([...a.need, ...b.need])], (sha, buf) => {
     cache.set(sha, countLines(buf));
     if (manifests.has(sha)) texts.set(sha, buf.toString('utf8'));

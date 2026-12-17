@@ -2,6 +2,7 @@ import { firstParentLog, tagsOnHead, lsTree, readBlobs, isGitRepo, hasCommits, r
 import { classify, countLines, CATEGORIES } from './classify.js';
 import { isManifest, countDeps } from './deps.js';
 import { isoDate } from './format.js';
+import { attributeFor, treeAttributes } from './gitattributes.js';
 
 const DAY = 86400;
 const GROUPING_DIRS = new Set(['src', 'lib', 'libs', 'packages', 'apps', 'app', 'services', 'modules', 'crates', 'cmd', 'internal', 'pkg', 'plugins']);
@@ -189,10 +190,11 @@ export function snapshot(cwd, config, overrides = {}) {
   const manifestText = new Map(); // sha -> text
   const trees = points.map((p) => lsTree(root, p.commit));
 
+  const attributes = treeAttributes(root, trees, config);
   const want = new Set();
   const manifestShas = new Set();
-  const classified = trees.map((entries) => entries.map((e) => {
-    const category = classify(e.path, config);
+  const classified = trees.map((entries, i) => entries.map((e) => {
+    const category = classify(e.path, config, attributeFor(e.path, attributes[i]));
     if (category && e.size <= config.maxFileBytes && !lineCache.has(e.sha)) want.add(e.sha);
     if (category && isManifest(e.path)) manifestShas.add(e.sha);
     return { ...e, category };

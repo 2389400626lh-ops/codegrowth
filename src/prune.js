@@ -11,11 +11,12 @@
 // It also lists dedicated tools (knip, depcheck, vulture, ...) that fit the
 // repo and whether they are installed.
 
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, lstatSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { classify, countLines, isCodeFile } from './classify.js';
+import { attributeFor, isAttributesFile, parseAttributes, rulesByDir } from './gitattributes.js';
 
 function lsFiles(root) {
   const r = spawnSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, maxBuffer: 1 << 30, windowsHide: true });
@@ -26,8 +27,23 @@ function lsFiles(root) {
 // Reads the counted text files in the working tree: [{ path, category, text, lines }].
 export function readWorkingTree(root, config) {
   const files = [];
-  for (const path of lsFiles(root)) {
-    const category = classify(path, config);
+  const paths = lsFiles(root);
+  const attrs = [];
+  if (config.gitattributes !== false) {
+    for (const path of paths) {
+      if (!isAttributesFile(path)) continue;
+      const full = join(root, path);
+      let stat;
+      try { stat = lstatSync(full); } catch (error) {
+        if (error.code === 'ENOENT' || error.code === 'ENOTDIR') continue;
+        throw error;
+      }
+      if (stat.isFile() && stat.size <= config.maxFileBytes) attrs.push([path, parseAttributes(readFileSync(full, 'utf8'))]);
+    }
+  }
+  const rules = rulesByDir(attrs);
+  for (const path of paths) {
+    const category = classify(path, config, attributeFor(path, rules));
     if (!category) continue;
     const full = join(root, path);
     let st;
