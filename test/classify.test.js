@@ -73,6 +73,40 @@ test('countDeps across ecosystems', () => {
   assert.equal(countDeps('package.json', '{ broken'), 0);
 });
 
+test('counts Gradle dependencies in nested Groovy and Kotlin build files', () => {
+  const groovy = `
+buildscript {
+  dependencies { classpath 'example:build-plugin:1' }
+}
+dependencies {
+  implementation 'example:core:1'
+  testImplementation('example:tests:1')
+  api 'example:api:1'
+  // runtimeOnly 'example:commented:1'
+  /* testImplementation 'example:also-commented:1' */
+}
+`;
+  const kotlin = `
+dependencies {
+  implementation(platform(libs.bom))
+  api(enforcedPlatform("example:versions:1"))
+  implementation("example:core:1") {
+    exclude(group = "example", module = "extra")
+  }
+  testImplementation(libs.test)
+  kapt("example:processor:1")
+  constraints {
+    implementation("example:constraint:1")
+  }
+  if (useCustomConfiguration) {}
+}
+`;
+  assert.equal(countDeps('app/build.gradle', groovy), 3);
+  assert.equal(countDeps('modules/example/build.gradle.kts', kotlin.replaceAll('\n', '\r\n')), 3);
+  assert.equal(countDeps('settings.gradle', groovy), 0);
+  assert.equal(countDeps('build.gradle', "dependencies { api 'a:b:1' }"), 1);
+});
+
 test('counts the remaining dependency manifests', () => {
   const pipfile = '[packages]\nhttpx = "*"\n[dev-packages]\npytest = "*"\n[requires]\npython_version = "3.13"\n';
   assert.equal(countDeps('Pipfile', pipfile), 2);
