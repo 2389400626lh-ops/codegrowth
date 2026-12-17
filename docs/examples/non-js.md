@@ -19,6 +19,7 @@ npx codegrowth prune
 | Python | `tests/`, `test_*.py`, `*_test.py`, `conftest.py` | `requirements*.txt`, `pyproject.toml`, `Pipfile` |
 | Go | `*_test.go`, `testdata/` | `go.mod` |
 | Rust | `tests/` | `Cargo.toml` |
+| Java (Maven) | `test/`, `*Test.java`, `*Tests.java` | `pom.xml` |
 
 `.venv/`, `venv/`, `__pycache__/`, `*.egg-info/`, `target/`, `go.sum` and the other lock files are skipped.
 

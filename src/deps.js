@@ -12,6 +12,7 @@ const MANIFESTS = [
   [/(^|\/)composer\.json$/, (t) => countJsonKeys(t, ['require', 'require-dev'], (k) => k !== 'php' && !k.startsWith('ext-'))],
   [/(^|\/)pubspec\.yaml$/, countPubspec],
   [/\.csproj$/, countCsproj],
+  [/(^|\/)pom\.xml$/, countPom],
 ];
 
 export function isManifest(path) {
@@ -106,4 +107,13 @@ function countCsproj(text) {
   // <PackageReference Include="..."> elements; Update="..." only changes one that is already there.
   const live = text.replace(/<!--[\s\S]*?(?:-->|$)/g, '');
   return (live.match(/<PackageReference\b[^>]*?\bInclude\s*=/gi) || []).length;
+}
+
+function countPom(text) {
+  // <dependency> elements. <dependencyManagement> only pins versions, and a
+  // <plugin> can list dependencies of its own for the build, so drop both first.
+  const live = text.replace(/<!--[\s\S]*?(?:-->|$)/g, '')
+    .replace(/<dependencyManagement\b[\s\S]*?(?:<\/dependencyManagement\s*>|$)/g, '')
+    .replace(/<plugin\b[\s\S]*?(?:<\/plugin\s*>|$)/g, '');
+  return (live.match(/<dependency[\s>]/g) || []).length;
 }

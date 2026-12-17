@@ -113,3 +113,66 @@ test('counts top-level Dart dependencies in pubspec.yaml', () => {
   assert.equal(countDeps('apps/example/pubspec.yaml', pubspec.replaceAll('\n', '\r\n')), 3);
   assert.equal(countDeps('pubspec.lock', pubspec), 0);
 });
+
+test('counts Maven dependencies in pom.xml', () => {
+  const pom = [
+    '<project>',
+    '  <dependencies>',
+    '    <dependency>',
+    '      <groupId>org.slf4j</groupId>',
+    '      <artifactId>slf4j-api</artifactId>',
+    '    </dependency>',
+    '    <dependency>',
+    '      <groupId>com.google.guava</groupId>',
+    '      <artifactId>guava</artifactId>',
+    '    </dependency>',
+    '    <dependency>',
+    '      <groupId>org.junit.jupiter</groupId>',
+    '      <artifactId>junit-jupiter</artifactId>',
+    '      <scope>test</scope>',
+    '    </dependency>',
+    '  </dependencies>',
+    '  <build>',
+    '    <plugins>',
+    '      <plugin>',
+    '        <artifactId>maven-surefire-plugin</artifactId>',
+    '        <dependencies>',
+    '          <dependency><groupId>a</groupId><artifactId>plugin-only</artifactId></dependency>',
+    '        </dependencies>',
+    '      </plugin>',
+    '    </plugins>',
+    '  </build>',
+    '</project>',
+  ].join('\n');
+  assert.equal(countDeps('pom.xml', pom), 3, 'a plugin and its own dependencies are not counted');
+  assert.equal(countDeps('services/api/pom.xml', pom.replaceAll('\n', '\r\n')), 3);
+
+  const managed = [
+    '<project>',
+    '  <dependencyManagement>',
+    '    <dependencies>',
+    '      <dependency><groupId>a</groupId><artifactId>pinned-one</artifactId></dependency>',
+    '      <dependency><groupId>a</groupId><artifactId>pinned-two</artifactId></dependency>',
+    '    </dependencies>',
+    '  </dependencyManagement>',
+    '  <dependencies>',
+    '    <dependency><groupId>a</groupId><artifactId>pinned-one</artifactId></dependency>',
+    '  </dependencies>',
+    '</project>',
+  ].join('\n');
+  assert.equal(countDeps('pom.xml', managed), 1, '<dependencyManagement> only pins versions');
+
+  const commented = [
+    '<project>',
+    '  <dependencies>',
+    '    <dependency><groupId>a</groupId><artifactId>kept</artifactId></dependency>',
+    '    <!-- <dependency><groupId>a</groupId><artifactId>old</artifactId></dependency> -->',
+    '    <!--',
+    '    <dependency><groupId>a</groupId><artifactId>older</artifactId></dependency>',
+    '    -->',
+    '  </dependencies>',
+    '</project>',
+  ].join('\n');
+  assert.equal(countDeps('pom.xml', commented), 1, 'commented-out dependencies are not counted');
+  assert.equal(countDeps('pom.xml.bak', pom), 0);
+});
