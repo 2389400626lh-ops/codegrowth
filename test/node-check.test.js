@@ -5,15 +5,15 @@ import { checkNode, NODE_MESSAGE } from '../src/node-check.js';
 
 const sink = () => { const s = { text: '', write: (t) => { s.text += t; } }; return s; };
 
-test('Node 20 and newer run normally', () => {
-  for (const v of ['20.0.0', '22.11.0', '24.1.0']) assert.equal(checkNode(['snapshot'], v, sink()), null);
+test('Node 22 and newer run normally', () => {
+  for (const v of ['22.0.0', '22.11.0', '24.1.0']) assert.equal(checkNode(['snapshot'], v, sink()), null);
 });
 
 test('an old Node gets one clear line for commands a person runs', () => {
   const err = sink();
-  assert.equal(checkNode(['snapshot'], '18.19.0', err), 1);
-  assert.equal(err.text, `${NODE_MESSAGE} (this is Node 18.19.0).\n`);
-  assert.match(err.text, /Node 20 or newer.*https:\/\/nodejs\.org\//);
+  assert.equal(checkNode(['snapshot'], '20.18.0', err), 1);
+  assert.equal(err.text, `${NODE_MESSAGE} (this is Node 20.18.0).\n`);
+  assert.match(err.text, /Node 22 or newer.*https:\/\/nodejs\.org\//);
 });
 
 test('session hooks stay silent on an old Node', () => {

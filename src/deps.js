@@ -12,6 +12,8 @@ const MANIFESTS = [
   [/(^|\/)composer\.json$/, (t) => countJsonKeys(t, ['require', 'require-dev'], (k) => k !== 'php' && !k.startsWith('ext-'))],
   [/(^|\/)pubspec\.yaml$/, countPubspec],
   [/\.csproj$/, countCsproj],
+  [/(^|\/)pom\.xml$/, countPom],
+  [/(^|\/)build\.gradle(?:\.kts)?$/, countGradle],
 ];
 
 export function isManifest(path) {
@@ -106,4 +108,41 @@ function countCsproj(text) {
   // <PackageReference Include="..."> elements; Update="..." only changes one that is already there.
   const live = text.replace(/<!--[\s\S]*?(?:-->|$)/g, '');
   return (live.match(/<PackageReference\b[^>]*?\bInclude\s*=/gi) || []).length;
+}
+
+function countPom(text) {
+  // <dependency> elements. <dependencyManagement> only pins versions, and a
+  // <plugin> can list dependencies of its own for the build, so drop both first.
+  const live = text.replace(/<!--[\s\S]*?(?:-->|$)/g, '')
+    .replace(/<dependencyManagement\b[\s\S]*?(?:<\/dependencyManagement\s*>|$)/g, '')
+    .replace(/<plugin\b[\s\S]*?(?:<\/plugin\s*>|$)/g, '');
+  return (live.match(/<dependency[\s>]/g) || []).length;
+}
+
+function countGradle(text) {
+  // Keep quoted coordinates intact when stripping comments and locating braces.
+  const live = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/[^\r\n]*|\/\*[\s\S]*?(?:\*\/|$)/g,
+    (token) => token.startsWith('/') ? token.replace(/[^\r\n]/g, ' ') : token);
+  const blocks = [];
+  let n = 0;
+  for (const line of live.split(/\r?\n/)) {
+    if (blocks.at(-1) === 'project-dependencies' && isGradleDependency(line)) n++;
+    const tokens = line.matchAll(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|(?:([\w.]+)\s*)?\{|}/g);
+    for (const match of tokens) {
+      const [token, name] = match;
+      if (token === '}') {
+        blocks.pop();
+      } else if (token.endsWith('{')) {
+        const dependencies = name === 'dependencies' && !blocks.includes('buildscript');
+        blocks.push(dependencies ? 'project-dependencies' : name);
+        if (dependencies && isGradleDependency(line.slice(match.index + token.length))) n++;
+      }
+    }
+  }
+  return n;
+}
+
+function isGradleDependency(line) {
+  const declaration = line.match(/^\s*(?!(?:if|for|while|when|switch)\b)[A-Za-z_]\w*(?:\s*\(\s*(?=["'A-Za-z_])|\s+(?=["']))(.*)/);
+  return Boolean(declaration && !/^(?:platform|enforcedPlatform)\s*\(/.test(declaration[1]));
 }

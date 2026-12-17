@@ -6,20 +6,31 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Document all CLI exit codes in one place, with a CI example (#194).
+
 - A [JSON Schema](schema/codegrowth.schema.json) for `.codegrowth.json`. `codegrowth init` now includes `$schema` for editor autocomplete and typo checks (#54).
 - `session.minRepoLines`: no session warnings in repos with fewer counted lines than that at session start, such as a fresh project or a scratch folder. Off at 0 (#95).
 - `codegrowth help <command>` and `codegrowth <command> --help` now show that command’s usage and options (#149).
 - A CLI reference, [docs/cli.md](docs/cli.md), with an example for every command and option; a test keeps it in step with `--help` (#58).
 - `prune` finds Go files nothing imports: packages under `internal/` that no file in the repo imports, matched against each `go.mod`'s module path. Packages outside `internal/`, `package main`, `cmd/`, `testdata/`, test helper packages and build-tagged files are never flagged. Rust is not covered yet (#34).
+- Dependency counts for Maven projects (`pom.xml`): each `<dependency>` counts once; those inside `<dependencyManagement>` (which only pins versions) or a `<plugin>`, and commented-out ones, don't (#190).
+- Dependency counts for Gradle projects (`build.gradle` and `build.gradle.kts`), excluding buildscript dependencies and platform version pins (#191).
 
 ### Changed
 
 - `prune --limit` now requires a whole number from 1 to 100 and `diff --threshold` a whole number greater than 0. The GitHub Action still accepts `threshold: 0` to always comment (#189).
+- codegrowth now needs Node 22 or newer (was 20). Node 20 is past its end of life and CI no longer tests it; on Node 20 the CLI and skills say to update, and the session hooks stay silent.
+- The contributor guide explains where to extend language support for classification, dependency counting, and prune checks (#195).
 - The directory plugin no longer ships a README. The Claude plugin directory kept refusing it for install steps it didn't contain, and the listing uses plugin.json's description.
 - The directory plugin's plugin.json drops `homepage`, and neither its README nor plugin.json names the README any more, after the Claude plugin directory refused both files again.
 - The directory plugin's README now only describes the two skills and the agent, and its plugin.json drops the `icon` path and the closing sentence about the command-line tool, after the Claude plugin directory still refused both files.
 - **Release** now publishes to npm in the same run, so a release is one click. It skips the publish when npm already has that version, and **Publish to npm** stays for retries from a release tag (#174).
 - The directory plugin no longer describes setting up the command-line tool: when it's missing, the skills only say it's needed and stop. Its plugin.json drops `privacyPolicyUrl` and `author.url`, which the Claude plugin directory refused as web addresses; the privacy link is set on the directory listing instead.
+- More file extensions count as source instead of config: Fortran (`.f`, `.for`, `.f90`, `.f95`, `.f03`), Lisp family (`.lisp`, `.el`, `.scm`, `.rkt`, `.fnl`), Pascal, Ada and COBOL (`.pas`, `.pp`, `.adb`, `.ads`, `.cob`, `.cbl`), Gleam, Odin, Mojo, ReScript (`.res`), PureScript (`.purs`), Nix, QML, Vala, Tcl and AWK. `prune`'s duplicate check reads them too (#193).
+
+### Fixed
+
+- Numbers from 999,500 to 999,999 now show as `1M` instead of `1000k` in tables and the README (#188).
 
 ## [0.3.0] - 2026-12-10
 

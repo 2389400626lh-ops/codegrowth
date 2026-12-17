@@ -1,7 +1,7 @@
 // Runs before anything else is loaded, so keep this file to syntax that very
 // old Node versions can still parse.
 
-export const MIN_NODE = 20;
+export const MIN_NODE = 22;
 export const NODE_MESSAGE = `codegrowth needs Node ${MIN_NODE} or newer. Get it at https://nodejs.org/`;
 
 // Returns an exit code when this Node is too old, or null to carry on.

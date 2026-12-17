@@ -22,7 +22,8 @@ export const BUILTIN_SKIP = [
 const TEST_PATTERNS = [
   'test/', 'tests/', '__tests__/', 'spec/', 'specs/', 'e2e/', 'cypress/', 'playwright/', 'testing/', 'testdata/',
   '*.test.*', '*.spec.*', '*_test.*', '*-test.*', 'test_*.py', 'conftest.py', '*Test.java', '*Tests.java',
-  '*Test.kt', '*Tests.swift', '*Test.php', '*Tests.cs', '*_spec.rb',
+  '*Test.kt', '*Tests.kt', '*Spec.kt', '*Spec.scala', '*Test.scala', '*Suite.scala', '*Test.swift', '*Tests.swift',
+  '*Test.php', '*Test.cs', '*Tests.cs', '*Spec.groovy', '*_spec.rb',
 ];
 
 const DOC_PATTERNS = [
@@ -39,6 +40,8 @@ const SOURCE_EXT = new Set([
   'dart', 'ex', 'exs', 'erl', 'hrl', 'clj', 'cljs', 'cljc', 'elm', 'hs', 'ml', 'mli', 'nim', 'zig', 'v', 'cr',
   'sh', 'bash', 'zsh', 'fish', 'ps1', 'psm1', 'bat', 'cmd', 'sql', 'css', 'scss', 'sass', 'less', 'styl',
   'html', 'htm', 'graphql', 'gql', 'proto', 'sol', 'tf', 'hcl', 'gd', 'glsl', 'wgsl', 'hlsl', 'asm', 's',
+  'f', 'for', 'f90', 'f95', 'f03', 'lisp', 'el', 'scm', 'rkt', 'fnl', 'pas', 'pp', 'adb', 'ads', 'cob', 'cbl',
+  'gleam', 'odin', 'mojo', 'res', 'purs', 'nix', 'qml', 'vala', 'tcl', 'awk',
 ]);
 
 export function isCodeFile(path) {
