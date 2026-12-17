@@ -40,6 +40,8 @@ const SOURCE_EXT = new Set([
   'dart', 'ex', 'exs', 'erl', 'hrl', 'clj', 'cljs', 'cljc', 'elm', 'hs', 'ml', 'mli', 'nim', 'zig', 'v', 'cr',
   'sh', 'bash', 'zsh', 'fish', 'ps1', 'psm1', 'bat', 'cmd', 'sql', 'css', 'scss', 'sass', 'less', 'styl',
   'html', 'htm', 'graphql', 'gql', 'proto', 'sol', 'tf', 'hcl', 'gd', 'glsl', 'wgsl', 'hlsl', 'asm', 's',
+  'f', 'for', 'f90', 'f95', 'f03', 'lisp', 'el', 'scm', 'rkt', 'fnl', 'pas', 'pp', 'adb', 'ads', 'cob', 'cbl',
+  'gleam', 'odin', 'mojo', 'res', 'purs', 'nix', 'qml', 'vala', 'tcl', 'awk',
 ]);
 
 export function isCodeFile(path) {
