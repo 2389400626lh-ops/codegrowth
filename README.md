@@ -187,10 +187,11 @@ By default codegrowth uses your releases if you have at least 4 tags. Otherwise 
 
 ## Configuration
 
-Put a `.codegrowth.json` in the repo root. Every key is optional:
+Run `codegrowth init` to create `.codegrowth.json` in the repo root. Editors can use the `$schema` line for autocomplete and typo checks. If you already have a config, copy just that line. Every key is optional:
 
 ```json
 {
+  "$schema": "https://raw.githubusercontent.com/nolawi/codegrowth/main/schema/codegrowth.schema.json",
   "points": 8,
   "by": "auto",
   "compareTo": "previous",

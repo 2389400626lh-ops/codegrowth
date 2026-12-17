@@ -178,5 +178,8 @@ function validate(c) {
 
 export function starterConfig() {
   const { points, by, compareTo, ignore, categories, readme, alerts, session, ai } = DEFAULT_CONFIG;
-  return { points, by, compareTo, ignore, categories, readme, alerts, session, ai };
+  return {
+    $schema: 'https://raw.githubusercontent.com/nolawi/codegrowth/main/schema/codegrowth.schema.json',
+    points, by, compareTo, ignore, categories, readme, alerts, session, ai,
+  };
 }

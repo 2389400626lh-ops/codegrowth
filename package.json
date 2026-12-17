@@ -9,6 +9,7 @@
   "files": [
     "cli",
     "src",
+    "schema/codegrowth.schema.json",
     "README.md",
     "LICENSE",
     "CHANGELOG.md"

@@ -106,7 +106,9 @@ test('init writes a starter config that loads cleanly', async () => {
     assert.equal(r.code, 0);
     const written = JSON.parse(readFileSync(join(dir, '.codegrowth.json'), 'utf8'));
     assert.equal(written.points, 8);
-    assert.doesNotThrow(() => loadConfig(dir));
+    const schema = JSON.parse(readFileSync(new URL('../schema/codegrowth.schema.json', import.meta.url), 'utf8'));
+    assert.equal(written.$schema, schema.$id);
+    assert.deepEqual(loadConfig(dir), DEFAULT_CONFIG);
     assert.equal((await run(['init'], dir)).code, 1, 'refuses to overwrite');
     assert.equal((await run(['init', '--force'], dir)).code, 0);
   } finally { rmSync(dir, { recursive: true, force: true }); }

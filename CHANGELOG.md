@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- A [JSON Schema](schema/codegrowth.schema.json) for `.codegrowth.json`. `codegrowth init` now includes `$schema` for editor autocomplete and typo checks (#54).
 - `session.minRepoLines`: no session warnings in repos with fewer counted lines than that at session start, such as a fresh project or a scratch folder. Off at 0 (#95).
 - `codegrowth help <command>` and `codegrowth <command> --help` now show that command’s usage and options (#149).
 - A CLI reference, [docs/cli.md](docs/cli.md), with an example for every command and option; a test keeps it in step with `--help` (#58).
