@@ -20,7 +20,7 @@ For a false positive in `prune`, say which file or dependency was flagged and ho
 
 ## Development
 
-You need Node 20 or newer and git. There are no dependencies to install. Clone this repository, then from its folder:
+You need Node 22 or newer and git. There are no dependencies to install. Clone this repository, then from its folder:
 
 ```sh
 npm test                                  # all tests
@@ -58,6 +58,29 @@ node scripts/check-plugin-folder.js # the plugin directory's file rules
 
 Tests build throwaway git repos with dated commits (`test/fixture.js`), so you can script any history you need. Please add a test with every fix or feature.
 
+### Adding a language
+
+- **Source files:** add source extensions without the leading dot to
+  `SOURCE_EXT` in [`src/classify.js`](src/classify.js).
+- **Test files:** add common test directory or filename globs to
+  `TEST_PATTERNS` in [`src/classify.js`](src/classify.js). Test patterns
+  take precedence over source extensions.
+- **Generated and vendored files:** put build output, vendored paths and
+  lockfiles in `BUILTIN_SKIP` in [`src/classify.js`](src/classify.js)
+  rather than counting them as project source.
+- **Dependencies:** register the manifest path pattern and counter in
+  `MANIFESTS` in [`src/deps.js`](src/deps.js). See `countGoMod` for a
+  small, text-only example.
+- **Unreferenced files:** language-specific import readers such as
+  `jsSpecifiers`, `pyImports` and `goImports` live in
+  [`src/prune.js`](src/prune.js). Only suggest files when you can check
+  how they are referenced; a false positive is worse than a missed suggestion.
+- **Tests and docs:** add representative cases to
+  [`test/classify.test.js`](test/classify.test.js) or
+  [`test/prune.test.js`](test/prune.test.js) as appropriate. Update the
+  [language examples](docs/examples/non-js.md) and
+  [Unreleased changelog](CHANGELOG.md#unreleased), then run `npm test`.
+
 ## Guidelines
 
 - Keep the CLI dependency-free and fast. It should finish in about a second on a medium-sized repo.
@@ -74,6 +97,4 @@ By contributing, you agree that your contributions are licensed under the MIT Li
 2. Set the same version in `package.json`, `.claude-plugin/plugin.json` and `directory-plugin/.claude-plugin/plugin.json`, and merge that to `main`.
 3. Run **Release** from the Actions tab on `main`, which releases and publishes to npm in one run (it tags the commit as `v` + the package.json version), or tag and push yourself: `git tag vx.y.z && git push origin vx.y.z`.
 
-The Release workflow runs the tests, checks that the tag matches both manifests and has a changelog section, and publishes a GitHub release with that section as the notes. It then moves the `stable` tag to the release. The Claude plugin directory tracks `main` (its portal pins a tag to one commit but follows a branch), and installs `directory-plugin/` at the version in its `plugin.json`. Users of the self-hosted marketplace (`/plugin marketplace add nolawi/codegrowth`) follow `main` and get the new version once `plugin.json` changes.
-
-The same run then publishes that version to npm with provenance (it needs an `NPM_TOKEN` secret), after checking the versions again and running the tests and `npm run pack:check` on the tagged commit. If npm already has that version, it skips the publish, so running **Release** again is safe. To retry only the npm step, run the **Publish to npm** workflow from the Actions tab with "Use workflow from" set to the release tag.
+The Release workflow runs the tests, checks that the tag matches both manifests and has a changelog section, publishes the GitHub release and the npm package, and moves the `stable` tag. Running it again is safe: it skips an npm version that already exists.

@@ -6,7 +6,7 @@ codegrowth is written in JavaScript, but it measures any git repository. A Pytho
 
 ## Look once with npx
 
-With Node 20 or newer installed:
+With Node 22 or newer installed:
 
 ```sh
 cd my-python-project
@@ -19,6 +19,8 @@ npx codegrowth prune
 | Python | `tests/`, `test_*.py`, `*_test.py`, `conftest.py` | `requirements*.txt`, `pyproject.toml`, `Pipfile` |
 | Go | `*_test.go`, `testdata/` | `go.mod` |
 | Rust | `tests/` | `Cargo.toml` |
+| Java (Maven) | `test/`, `*Test.java`, `*Tests.java` | `pom.xml` |
+| Java / Kotlin (Gradle) | `test/`, `*Test.java`, `*Tests.java` | `build.gradle`, `build.gradle.kts` |
 
 `.venv/`, `venv/`, `__pycache__/`, `*.egg-info/`, `target/`, `go.sum` and the other lock files are skipped.
 

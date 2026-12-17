@@ -15,6 +15,17 @@ test('classifies common layouts', () => {
     'tests/test_api.py': 'tests',
     'pkg/server_test.go': 'tests',
     'src/__tests__/a.js': 'tests',
+    'app/src/main/UserServiceTests.kt': 'tests',
+    'app/src/main/UserSpec.kt': 'tests',
+    'core/src/main/ParserSpec.scala': 'tests',
+    'core/src/main/ParserTest.scala': 'tests',
+    'core/src/main/ParserSuite.scala': 'tests',
+    'Orders/OrderTest.cs': 'tests',
+    'Sources/App/LoginTest.swift': 'tests',
+    'src/main/groovy/ApiSpec.groovy': 'tests',
+    'app/src/main/Specification.kt': 'source',
+    'Sources/App/Tester.swift': 'source',
+    'Games/contest.cs': 'source',
     'README.md': 'docs',
     'docs/guide/setup.html': 'docs',
     'LICENSE': 'docs',
@@ -82,6 +93,40 @@ test('countDeps across ecosystems', () => {
   assert.equal(countDeps('package.json', '{ broken'), 0);
 });
 
+test('counts Gradle dependencies in nested Groovy and Kotlin build files', () => {
+  const groovy = `
+buildscript {
+  dependencies { classpath 'example:build-plugin:1' }
+}
+dependencies {
+  implementation 'example:core:1'
+  testImplementation('example:tests:1')
+  api 'example:api:1'
+  // runtimeOnly 'example:commented:1'
+  /* testImplementation 'example:also-commented:1' */
+}
+`;
+  const kotlin = `
+dependencies {
+  implementation(platform(libs.bom))
+  api(enforcedPlatform("example:versions:1"))
+  implementation("example:core:1") {
+    exclude(group = "example", module = "extra")
+  }
+  testImplementation(libs.test)
+  kapt("example:processor:1")
+  constraints {
+    implementation("example:constraint:1")
+  }
+  if (useCustomConfiguration) {}
+}
+`;
+  assert.equal(countDeps('app/build.gradle', groovy), 3);
+  assert.equal(countDeps('modules/example/build.gradle.kts', kotlin.replaceAll('\n', '\r\n')), 3);
+  assert.equal(countDeps('settings.gradle', groovy), 0);
+  assert.equal(countDeps('build.gradle', "dependencies { api 'a:b:1' }"), 1);
+});
+
 test('counts the remaining dependency manifests', () => {
   const pipfile = '[packages]\nhttpx = "*"\n[dev-packages]\npytest = "*"\n[requires]\npython_version = "3.13"\n';
   assert.equal(countDeps('Pipfile', pipfile), 2);
@@ -132,4 +177,67 @@ test('counts top-level Dart dependencies in pubspec.yaml', () => {
   assert.equal(countDeps('apps/example/pubspec.yaml', pubspec), 3);
   assert.equal(countDeps('apps/example/pubspec.yaml', pubspec.replaceAll('\n', '\r\n')), 3);
   assert.equal(countDeps('pubspec.lock', pubspec), 0);
+});
+
+test('counts Maven dependencies in pom.xml', () => {
+  const pom = [
+    '<project>',
+    '  <dependencies>',
+    '    <dependency>',
+    '      <groupId>org.slf4j</groupId>',
+    '      <artifactId>slf4j-api</artifactId>',
+    '    </dependency>',
+    '    <dependency>',
+    '      <groupId>com.google.guava</groupId>',
+    '      <artifactId>guava</artifactId>',
+    '    </dependency>',
+    '    <dependency>',
+    '      <groupId>org.junit.jupiter</groupId>',
+    '      <artifactId>junit-jupiter</artifactId>',
+    '      <scope>test</scope>',
+    '    </dependency>',
+    '  </dependencies>',
+    '  <build>',
+    '    <plugins>',
+    '      <plugin>',
+    '        <artifactId>maven-surefire-plugin</artifactId>',
+    '        <dependencies>',
+    '          <dependency><groupId>a</groupId><artifactId>plugin-only</artifactId></dependency>',
+    '        </dependencies>',
+    '      </plugin>',
+    '    </plugins>',
+    '  </build>',
+    '</project>',
+  ].join('\n');
+  assert.equal(countDeps('pom.xml', pom), 3, 'a plugin and its own dependencies are not counted');
+  assert.equal(countDeps('services/api/pom.xml', pom.replaceAll('\n', '\r\n')), 3);
+
+  const managed = [
+    '<project>',
+    '  <dependencyManagement>',
+    '    <dependencies>',
+    '      <dependency><groupId>a</groupId><artifactId>pinned-one</artifactId></dependency>',
+    '      <dependency><groupId>a</groupId><artifactId>pinned-two</artifactId></dependency>',
+    '    </dependencies>',
+    '  </dependencyManagement>',
+    '  <dependencies>',
+    '    <dependency><groupId>a</groupId><artifactId>pinned-one</artifactId></dependency>',
+    '  </dependencies>',
+    '</project>',
+  ].join('\n');
+  assert.equal(countDeps('pom.xml', managed), 1, '<dependencyManagement> only pins versions');
+
+  const commented = [
+    '<project>',
+    '  <dependencies>',
+    '    <dependency><groupId>a</groupId><artifactId>kept</artifactId></dependency>',
+    '    <!-- <dependency><groupId>a</groupId><artifactId>old</artifactId></dependency> -->',
+    '    <!--',
+    '    <dependency><groupId>a</groupId><artifactId>older</artifactId></dependency>',
+    '    -->',
+    '  </dependencies>',
+    '</project>',
+  ].join('\n');
+  assert.equal(countDeps('pom.xml', commented), 1, 'commented-out dependencies are not counted');
+  assert.equal(countDeps('pom.xml.bak', pom), 0);
 });

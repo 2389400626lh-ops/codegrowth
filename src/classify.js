@@ -22,7 +22,8 @@ export const BUILTIN_SKIP = [
 const TEST_PATTERNS = [
   'test/', 'tests/', '__tests__/', 'spec/', 'specs/', 'e2e/', 'cypress/', 'playwright/', 'testing/', 'testdata/',
   '*.test.*', '*.spec.*', '*_test.*', '*-test.*', 'test_*.py', 'conftest.py', '*Test.java', '*Tests.java',
-  '*Test.kt', '*Tests.swift', '*Test.php', '*Tests.cs', '*_spec.rb',
+  '*Test.kt', '*Tests.kt', '*Spec.kt', '*Spec.scala', '*Test.scala', '*Suite.scala', '*Test.swift', '*Tests.swift',
+  '*Test.php', '*Test.cs', '*Tests.cs', '*Spec.groovy', '*_spec.rb',
 ];
 
 const DOC_PATTERNS = [
