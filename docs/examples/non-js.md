@@ -20,6 +20,7 @@ npx codegrowth prune
 | Go | `*_test.go`, `testdata/` | `go.mod` |
 | Rust | `tests/` | `Cargo.toml` |
 | Java (Maven) | `test/`, `*Test.java`, `*Tests.java` | `pom.xml` |
+| Java / Kotlin (Gradle) | `test/`, `*Test.java`, `*Tests.java` | `build.gradle`, `build.gradle.kts` |
 
 `.venv/`, `venv/`, `__pycache__/`, `*.egg-info/`, `target/`, `go.sum` and the other lock files are skipped.
 
