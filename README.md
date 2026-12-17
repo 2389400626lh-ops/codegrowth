@@ -46,7 +46,7 @@ All four write the same README block and read the same `.codegrowth.json`. The [
 
 ## Why
 
-Coding agents make adding code cheap. That's the point, but it also makes it easy to miss how fast code piles up. One session adds a helper that nearly duplicates one you already have. Another adds a test file that covers the same path twice, a dependency for something the standard library does, or a module that nothing imports anymore. Each change looks fine in review. A few weeks later the repo is twice the size, and nobody decided that.
+Coding agents make adding code cheap, which makes it easy to miss how fast code piles up: a near-duplicate helper, a test that covers the same path twice, a dependency for something the standard library does. Each change looks fine in review. A few weeks later the repo is twice the size, and nobody decided that.
 
 codegrowth shows you that growth while it's still easy to undo:
 
@@ -86,20 +86,7 @@ HEAD               5k    17k  4.3k     932    27k    44
 
 27k lines in 216 files, +1.7% since v5.0.0-beta.3 (by tag)
 
-$ codegrowth check --by commit
-! Tests grew +91% since 2014-08-07 while source grew -15%. Look for duplicated or oversized tests.
-
-$ codegrowth prune
-Duplicated blocks
-     31 lines  test/express.json.js:515-545  ~  test/express.text.js:372-402
-     31 lines  test/express.json.js:515-545  ~  test/express.urlencoded.js:618-648
-     26 lines  test/express.json.js:376-401  ~  test/express.urlencoded.js:507-532
-...
 ```
-
-At the end of a Claude Code session that went over the limit:
-
-> codegrowth: this session grew the code by +700 lines (source +700) across 1 file, over the 500-line limit. Biggest: lib/bloat.js (+700). Consider /codegrowth:prune before adding more.
 
 This repo's own block is at the [bottom of this page](#this-repo).
 
@@ -117,11 +104,10 @@ This repo's own block is at the [bottom of this page](#this-repo).
 
 | Where | Works? |
 |:--|:--|
-| Claude Code (macOS, Linux, Windows) | Yes: skills, agent and session hooks. Needs Node 20+ and git on your PATH. On an older Node the hooks stay silent, and the skills tell you to install Node 20+ from [nodejs.org](https://nodejs.org/). |
-| Claude Code on the web (cloud sessions) | Yes, once you add the plugin to your claude.ai account. A repo's `.claude/settings.json` doesn't install it there. See [the usage guide](docs/usage.md#claude-code-on-the-web). |
-| Cowork with a folder connected | The skills, when the folder is a git repo and Node is available. Session hooks are Claude Code only. |
-| claude.ai chat with no folder | No. There's no repo to measure, so the skills say so and suggest Claude Code. |
-| Anywhere else | The CLI and GitHub Action work without Claude. |
+| Claude Code (macOS, Linux, Windows) | Yes: skills, agent and session hooks. Needs Node 20+ and git on your PATH. |
+| Claude Code on the web | Yes, once you add the plugin to your claude.ai account. See [the usage guide](docs/usage.md#claude-code-on-the-web). |
+| Cowork with a folder connected | The skills, when the folder is a git repo and Node is available. |
+| claude.ai chat with no folder | No. There's no repo to measure. |
 
 ### What runs on your machine
 
@@ -154,37 +140,7 @@ npx codegrowth init                # write a starter .codegrowth.json
 
 From a clone of this repo, `node cli/codegrowth.js <command>` does the same thing.
 
-### Growth from Claude Code sessions
-
-`codegrowth ai` shows how much of the code's recent growth came from AI coding, for example:
-
-```
-Code growth this week: +3.5k lines (HEAD vs 2026-12-02)
-
-Claude Code sessions added +2.1k lines this week, 60% of the +3.5k net growth (14 sessions).
-  by category: source +1.6k, tests +420, docs +80
-Commits with a Co-Authored-By: Claude trailer: 18 of 31, +1.9k lines (54% of growth).
-```
-
-It uses two signals:
-
-- **Sessions (opt-in).** Set `"ai": { "track": true }` in `.codegrowth.json`. The plugin's session hooks then save each session's net line change, counted the same way as the rest of codegrowth, to `.git/codegrowth/sessions.json` (never committed, kept 90 days). `snapshot` adds the same one-line summary.
-- **Co-author trailers (always).** Commits from the last `--days` (default `ai.days`, 7) whose message has a `Co-Authored-By:` trailer naming Claude, with their line changes in counted files. It's a rough signal: not every tool adds the trailer, and people edit those commits too.
-
-Session lines include work that isn't committed yet, and code can be cut back later, so the shares are a guide and can add up to more than 100%. `--json` prints the numbers.
-
-### Choosing history points
-
-By default codegrowth uses your releases if you have at least 4 tags. Otherwise it shows the code as it stood now, 1 day, 3 days, 1 week, 2 weeks, 1 month, 3 months, 6 months and 1 year ago, plus the first commit, up to `--points` rows (8 by default). If nothing changed between two of those moments, they share one row. A repo created today uses evenly spaced commits instead.
-
-| `--by` | Points |
-|:--|:--|
-| `auto` | The default described above |
-| `ago` | Now, 1 week ago, 1 month ago, ... |
-| `day` | The last commit of each recent day that has commits |
-| `tag` | Releases, in version order (prereleases are skipped when there are enough stable ones) |
-| `week`, `month` | Calendar weeks or months |
-| `commit` | Evenly spaced commits |
+`codegrowth ai` reports how much of recent growth came from Claude Code sessions (opt-in, with `"ai": { "track": true }`) and from commits with a `Co-Authored-By: Claude` trailer. By default history points are your releases when you have at least 4 tags, otherwise now, 1 day, 1 week, 1 month and so on back to the first commit; `--by` picks another mode.
 
 ## Configuration
 
@@ -214,7 +170,7 @@ Run `codegrowth init` to create `.codegrowth.json` in the repo root. Editors can
 }
 ```
 
-`compareTo` set to `"last-release"` makes the README headline, the chart, `check` and the PR comment report growth since the newest release tag, for example "+1.2k lines (+8%) since v1.4.0", instead of since the first point. Version-looking tags count as releases (a moving tag like `stable` is skipped). The Action needs `fetch-depth: 0` so the tags are there. `readme.sparkline` turns the chart on or off. `readme.chart` picks its style: `"line"` (the default) draws one line per category, and `"area"` stacks source, tests and docs + config so the top edge is the total and each band shows the mix. `codegrowth readme --chart area` does the same for one run. `readme.offer` set to false stops the snapshot skill from offering the chart and the CLI from printing its tip (`codegrowth readme --decline` sets it for you). `session.maxPct` also warns when a session grows the code by more than that percentage of the codebase, if that is lower than `maxLines`. For example, 2 means 2%. It is off at 0. `session.minRepoLines` turns session warnings off in repos that have fewer counted lines than that when the session starts, such as a fresh project or a scratch folder, while `ai.track` still records. It is off at 0. `ai.track` set to true makes the session hooks record how many lines each Claude Code session adds, so `codegrowth ai` and `snapshot` can say how much of the last `ai.days` days of growth came from sessions. It works with session warnings off too. See [Growth from Claude Code sessions](#growth-from-claude-code-sessions). To turn off one alert, list its id in `alerts.disable`, for example `"disable": ["tests-outpace-source"]`. The ids are `growth-spike`, `above-baseline`, `tests-outpace-source`, `concentrated-growth`, `deps-jump` and `unusual-growth`, and `check --json` prints them. `alerts.unusualFactor` marks any point whose growth or drop is more than that many times the repo's median pace (and at least `minLines`) with ▲ or ▼ on the chart and in `check`, with a one-line reason; 0 turns it off.
+The [usage guide](docs/usage.md#configuration-recipes) has recipes for common changes, and the [schema](schema/codegrowth.schema.json) describes every key.
 
 ## GitHub Action
 
@@ -247,7 +203,7 @@ jobs:
         with: { mode: pr, threshold: 300 }
 ```
 
-`fetch-depth: 0` matters. A shallow checkout has no history to measure. All the inputs and outputs are in the [usage guide](docs/usage.md#github-action).
+`fetch-depth: 0` matters: a shallow checkout has no history to measure. Inputs and outputs are in the [usage guide](docs/usage.md#github-action).
 
 ## How lines are counted
 
@@ -256,24 +212,18 @@ codegrowth reads each file straight from git (`git ls-tree` and `git cat-file`),
 ## Troubleshooting
 
 - **History starts too recently.** Run `git rev-parse --is-shallow-repository` to check the clone. If it prints `true`, run `git fetch --unshallow` locally. In GitHub Actions, set `fetch-depth: 0` on the checkout step as shown in the [workflow example](#github-action).
-- **Project-specific generated files are counted.** Add their paths to `ignore` in [.codegrowth.json](#configuration), for example `"ignore": ["src/generated/"]`. This is useful for project-specific output that the built-in filters do not recognize.
-- **Claude Code session hooks are quiet.** Check that `node --version` works in the terminal that starts Claude Code and reports Node 20 or newer. In Claude Code, use `/hooks` to check that the plugin's hooks are loaded, then check the session warning settings in [the plugin section](#the-claude-code-plugin).
-- **`readme --check` reports stale files after a commit.** Relative history points can change as time passes, and a new commit can also change the snapshot. Run `npx codegrowth readme`, review the generated changes, and commit them. [Issue #31](https://github.com/nolawi/codegrowth/issues/31) tracks the relative-label behavior.
-- **`prune` flags something that is used.** Keep it and [report a false positive](https://github.com/nolawi/codegrowth/issues/new?template=false_positive.yml) with the flagged path or dependency and how the project uses it.
+- **Generated files are counted.** Add their paths to `ignore` in [.codegrowth.json](#configuration), for example `"ignore": ["src/generated/"]`.
+- **Session hooks are quiet.** Check that `node --version` reports 20 or newer in the terminal that starts Claude Code, and that `/hooks` lists the plugin's hooks.
+- **`readme --check` reports a stale block.** Relative history points shift as time passes. Run `npx codegrowth readme` and commit the result.
+- **`prune` flags something that is used.** Keep it and [report a false positive](https://github.com/nolawi/codegrowth/issues/new?template=false_positive.yml).
 
 ## Contributing
 
-Issues and pull requests are welcome, and reports of `prune` flagging something that is actually used are especially useful. Look for [good first issues](https://github.com/nolawi/codegrowth/labels/good%20first%20issue), and see [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and the [changelog](CHANGELOG.md).
+Issues and pull requests are welcome. Look for [good first issues](https://github.com/nolawi/codegrowth/labels/good%20first%20issue) and see [CONTRIBUTING.md](CONTRIBUTING.md) and the [changelog](CHANGELOG.md).
 
 ## This repo
 
 codegrowth measuring itself, refreshed by its own GitHub Action:
-
-<!-- codegrowth:start -->` and `<!-- codegrowth:end -->
-
-## License
-
-MIT
 
 <!-- codegrowth:start -->
 **Code size:** 8.7k lines (+72% since v0.1.0) · source 3.8k · tests 2.6k
@@ -289,3 +239,7 @@ MIT
 | v0.3.0 | 3.6k | 2.2k | 1.4k | 8k (+18%) |
 | HEAD | 3.8k | 2.6k | 1.5k | 8.7k (+9.3%) |
 <!-- codegrowth:end -->
+
+## License
+
+MIT
