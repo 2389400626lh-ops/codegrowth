@@ -96,11 +96,14 @@ runs:
         if [ -z "$PR" ]; then echo "::error title=codegrowth::mode: pr needs a pull_request event"; exit 1; fi
         git fetch --no-tags --quiet origin "$BASE_SHA" "$HEAD_SHA" 2>/dev/null || true
         base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
-        node "$CG" diff "$base" "$HEAD_SHA" --json --threshold "$THRESHOLD" > "$RUNNER_TEMP/codegrowth.json"
+        # Zero means always comment, without a CLI growth threshold.
+        args=()
+        if [ "$THRESHOLD" != "0" ]; then args=(--threshold "$THRESHOLD"); fi
+        node "$CG" diff "$base" "$HEAD_SHA" --json "${args[@]}" > "$RUNNER_TEMP/codegrowth.json"
         lines=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).delta.total)' "$RUNNER_TEMP/codegrowth.json")
         over=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).over)' "$RUNNER_TEMP/codegrowth.json")
         echo "lines=$lines" >> "$GITHUB_OUTPUT"
-        node "$CG" diff "$base" "$HEAD_SHA" --markdown --threshold "$THRESHOLD" > "$RUNNER_TEMP/codegrowth.md"
+        node "$CG" diff "$base" "$HEAD_SHA" --markdown "${args[@]}" > "$RUNNER_TEMP/codegrowth.md"
         cat "$RUNNER_TEMP/codegrowth.md" >> "$GITHUB_STEP_SUMMARY"
 
         existing=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" --jq '[.[] | select(.body | startswith("<!-- codegrowth:pr -->"))][0].id // empty')
