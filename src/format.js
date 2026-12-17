@@ -1,6 +1,7 @@
 export function fmtNum(n) {
   const a = Math.abs(n);
-  if (a >= 1e6) return `${trim(n / 1e6)}M`;
+  // 999,500 and up round to 1000k, so show those as 1M.
+  if (a >= 1e6 || Math.round(a / 1e3) >= 1000) return `${trim(n / 1e6)}M`;
   if (a >= 1e4) return `${trim(n / 1e3, 0)}k`;
   if (a >= 1e3) return `${trim(n / 1e3)}k`;
   return String(n);
