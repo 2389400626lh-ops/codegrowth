@@ -58,6 +58,29 @@ node scripts/check-plugin-folder.js # the plugin directory's file rules
 
 Tests build throwaway git repos with dated commits (`test/fixture.js`), so you can script any history you need. Please add a test with every fix or feature.
 
+### Adding a language
+
+- **Source files:** add source extensions without the leading dot to
+  `SOURCE_EXT` in [`src/classify.js`](src/classify.js).
+- **Test files:** add common test directory or filename globs to
+  `TEST_PATTERNS` in [`src/classify.js`](src/classify.js). Test patterns
+  take precedence over source extensions.
+- **Generated and vendored files:** put build output, vendored paths and
+  lockfiles in `BUILTIN_SKIP` in [`src/classify.js`](src/classify.js)
+  rather than counting them as project source.
+- **Dependencies:** register the manifest path pattern and counter in
+  `MANIFESTS` in [`src/deps.js`](src/deps.js). See `countGoMod` for a
+  small, text-only example.
+- **Unreferenced files:** language-specific import readers such as
+  `jsSpecifiers`, `pyImports` and `goImports` live in
+  [`src/prune.js`](src/prune.js). Only suggest files when you can check
+  how they are referenced; a false positive is worse than a missed suggestion.
+- **Tests and docs:** add representative cases to
+  [`test/classify.test.js`](test/classify.test.js) or
+  [`test/prune.test.js`](test/prune.test.js) as appropriate. Update the
+  [language examples](docs/examples/non-js.md) and
+  [Unreleased changelog](CHANGELOG.md#unreleased), then run `npm test`.
+
 ## Guidelines
 
 - Keep the CLI dependency-free and fast. It should finish in about a second on a medium-sized repo.
