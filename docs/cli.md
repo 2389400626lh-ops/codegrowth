@@ -10,7 +10,7 @@ Run `codegrowth` from a Git repository. If it is not installed locally, use
 | `check` | `codegrowth check --fail --json` | Reports growth alerts and optionally fails CI when they fire. |
 | `prune` | `codegrowth prune --limit 5 --json` | Suggests cleanup candidates without editing files. |
 | `diff <base> [<head>]` | `codegrowth diff main HEAD --threshold 200 --fail` | Measures growth between two revisions. The second revision defaults to `HEAD`. |
-| `ai` | `codegrowth ai --days 14 --json` | Reports recent growth from Claude Code sessions and co-authored commits. See [session tracking](../README.md#growth-from-claude-code-sessions). |
+| `ai` | `codegrowth ai --days 14 --json` | Reports recent growth from Claude Code sessions and co-authored commits. Session tracking needs `"ai": { "track": true }` in `.codegrowth.json`. |
 | `hook <event>` | `codegrowth hook session-start < event.json` | Reads a Claude Code event as JSON on stdin. The plugin calls this with `session-start`, `stop`, or `session-end`. |
 | `init` | `codegrowth init` | Writes a starter `.codegrowth.json`. |
 | `config` | `codegrowth config --config team.json` | Prints the resolved configuration. |
@@ -42,3 +42,24 @@ Run `codegrowth` from a Git repository. If it is not installed locally, use
 | `diff --threshold <lines>` | Flags total growth at or above a threshold. Add `--fail` to exit 1 when it is reached. | `codegrowth diff main --threshold 200 --fail` |
 | `ai --days <n>` | Sets the reporting window to 1–365 days. The default is 7. | `codegrowth ai --days 14` |
 | `init --force` | Replaces an existing `.codegrowth.json`. | `codegrowth init --force` |
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| 0 | Success. Growth alerts are informational unless `check --fail` is used. `diff` also exits successfully on threshold breaches unless `--fail` is set. Recognized hooks exit 0 if they encounter an internal error or run on Node older than 20. |
+| 1 | `check --fail` found a growth alert; `diff --fail --threshold <lines>` reached or exceeded the threshold; `readme --check` found generated files out of date; `init` found an existing config and was not given `--force`; or a non-hook command ran on Node older than 20. |
+| 2 | Usage or runtime error, such as an unknown command or option, an invalid option value, running a repository command outside Git, or an unrecognized hook event on supported Node. |
+
+For example, a CI step can distinguish a growth alert from a broken command
+while still failing the step for either:
+
+```sh
+codegrowth check --fail || {
+  status=$?
+  if [ "$status" -eq 1 ]; then
+    echo "Check flagged growth, or Node is older than 20." >&2
+  fi
+  exit "$status"
+}
+```
