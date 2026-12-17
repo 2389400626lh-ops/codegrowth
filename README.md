@@ -136,6 +136,7 @@ See [SECURITY.md](SECURITY.md) for how to report a problem.
 ## CLI
 
 See the [CLI reference](docs/cli.md) for every command and option.
+See [exit codes](docs/cli.md#exit-codes) when calling the CLI from scripts or CI.
 
 Run these from the root of a git repository. Use `npx codegrowth`, or just `codegrowth` in `package.json` scripts once it's a devDependency:
 
