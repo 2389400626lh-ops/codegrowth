@@ -38,7 +38,7 @@ Commit the README change and the two SVGs in `.codegrowth/`. To stop being offer
 - **You just want to look:** run `npx codegrowth snapshot`.
 - **You want it in CI:** use the Action. If you're a JS team and want the same version on every machine, add the devDependency too.
 
-Everything needs git and Node 20 or newer (from [nodejs.org](https://nodejs.org/)), but your project doesn't have to be a JavaScript project. Node is only checked when you use codegrowth: on an older Node the session hooks stay silent, and a skill or command tells you what to install.
+Everything needs git and Node 22 or newer (from [nodejs.org](https://nodejs.org/)), but your project doesn't have to be a JavaScript project. Node is only checked when you use codegrowth: on an older Node the session hooks stay silent, and a skill or command tells you what to install.
 
 ## Claude Code plugin
 

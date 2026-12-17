@@ -6,7 +6,7 @@ codegrowth is written in JavaScript, but it measures any git repository. A Pytho
 
 ## Look once with npx
 
-With Node 20 or newer installed:
+With Node 22 or newer installed:
 
 ```sh
 cd my-python-project

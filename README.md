@@ -31,7 +31,7 @@ That writes a short block (the chart above, for your repo) and two small SVGs in
 
 You can also ask Claude "is this repo growing too fast?", or run `/codegrowth:prune` to see what could be cut.
 
-Without Claude Code, run `npx codegrowth readme` inside any git repository, in any language, to write the same chart (or `npx codegrowth snapshot` to just look). You need Node 20 or newer, and nothing else.
+Without Claude Code, run `npx codegrowth readme` inside any git repository, in any language, to write the same chart (or `npx codegrowth snapshot` to just look). You need Node 22 or newer, and nothing else.
 
 ## Ways to use it
 
@@ -104,7 +104,7 @@ This repo's own block is at the [bottom of this page](#this-repo).
 
 | Where | Works? |
 |:--|:--|
-| Claude Code (macOS, Linux, Windows) | Yes: skills, agent and session hooks. Needs Node 20+ and git on your PATH. |
+| Claude Code (macOS, Linux, Windows) | Yes: skills, agent and session hooks. Needs Node 22+ and git on your PATH. |
 | Claude Code on the web | Yes, once you add the plugin to your claude.ai account. See [the usage guide](docs/usage.md#claude-code-on-the-web). |
 | Cowork with a folder connected | The skills, when the folder is a git repo and Node is available. |
 | claude.ai chat with no folder | No. There's no repo to measure. |
@@ -213,7 +213,7 @@ codegrowth reads each file straight from git (`git ls-tree` and `git cat-file`),
 
 - **History starts too recently.** Run `git rev-parse --is-shallow-repository` to check the clone. If it prints `true`, run `git fetch --unshallow` locally. In GitHub Actions, set `fetch-depth: 0` on the checkout step as shown in the [workflow example](#github-action).
 - **Generated files are counted.** Add their paths to `ignore` in [.codegrowth.json](#configuration), for example `"ignore": ["src/generated/"]`.
-- **Session hooks are quiet.** Check that `node --version` reports 20 or newer in the terminal that starts Claude Code, and that `/hooks` lists the plugin's hooks.
+- **Session hooks are quiet.** Check that `node --version` reports 22 or newer in the terminal that starts Claude Code, and that `/hooks` lists the plugin's hooks.
 - **`readme --check` reports a stale block.** Relative history points shift as time passes. Run `npx codegrowth readme` and commit the result.
 - **`prune` flags something that is used.** Keep it and [report a false positive](https://github.com/nolawi/codegrowth/issues/new?template=false_positive.yml).
 
