@@ -10,7 +10,7 @@ Run `codegrowth` from a Git repository. If it is not installed locally, use
 | `check` | `codegrowth check --fail --json` | Reports growth alerts and optionally fails CI when they fire. |
 | `prune` | `codegrowth prune --limit 5 --json` | Suggests cleanup candidates without editing files. |
 | `diff <base> [<head>]` | `codegrowth diff main HEAD --threshold 200 --fail` | Measures growth between two revisions. The second revision defaults to `HEAD`. |
-| `ai` | `codegrowth ai --days 14 --json` | Reports recent growth from Claude Code sessions and co-authored commits. See [session tracking](../README.md#growth-from-claude-code-sessions). |
+| `ai` | `codegrowth ai --days 14 --json` | Reports recent growth from Claude Code sessions and co-authored commits. Session tracking needs `"ai": { "track": true }` in `.codegrowth.json`. |
 | `hook <event>` | `codegrowth hook session-start < event.json` | Reads a Claude Code event as JSON on stdin. The plugin calls this with `session-start`, `stop`, or `session-end`. |
 | `init` | `codegrowth init` | Writes a starter `.codegrowth.json`. |
 | `config` | `codegrowth config --config team.json` | Prints the resolved configuration. |
