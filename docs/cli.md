@@ -37,9 +37,9 @@ Run `codegrowth` from a Git repository. If it is not installed locally, use
 | `readme --check` | Exits 1 if the generated files are out of date, without writing them. | `codegrowth readme --check` |
 | `readme --decline` | Stops future offers to add the chart by saving `readme.offer: false`. | `codegrowth readme --decline` |
 | `check --fail` | Exits 1 when any growth alert fires. | `codegrowth check --fail` |
-| `prune --limit <n>` | Limits suggestions per section. The default is 10. | `codegrowth prune --limit 5` |
+| `prune --limit <n>` | Limits suggestions per section to a whole number from 1 to 100. The default is 10. | `codegrowth prune --limit 5` |
 | `diff --markdown` | Formats the diff for a pull request comment. | `codegrowth diff main --markdown` |
-| `diff --threshold <lines>` | Flags total growth at or above a threshold. Add `--fail` to exit 1 when it is reached. | `codegrowth diff main --threshold 200 --fail` |
+| `diff --threshold <lines>` | Flags total growth at or above the given number of lines. Use a whole number greater than 0. Add `--fail` to exit 1 when it is reached. | `codegrowth diff main --threshold 200 --fail` |
 | `ai --days <n>` | Sets the reporting window to 1–365 days. The default is 7. | `codegrowth ai --days 14` |
 | `init --force` | Replaces an existing `.codegrowth.json`. | `codegrowth init --force` |
 

@@ -19,6 +19,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
+- `prune --limit` now requires a whole number from 1 to 100 and `diff --threshold` a whole number greater than 0. The GitHub Action still accepts `threshold: 0` to always comment (#189).
 - codegrowth now needs Node 22 or newer (was 20). Node 20 is past its end of life and CI no longer tests it; on Node 20 the CLI and skills say to update, and the session hooks stay silent.
 - The contributor guide explains where to extend language support for classification, dependency counting, and prune checks (#195).
 - The directory plugin no longer ships a README. The Claude plugin directory kept refusing it for install steps it didn't contain, and the listing uses plugin.json's description.

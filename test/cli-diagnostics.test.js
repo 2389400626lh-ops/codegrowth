@@ -3,7 +3,8 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { FixtureRepo } from './fixture.js';
+import { DAY, FixtureRepo, T0 } from './fixture.js';
+import { run } from './helpers.js';
 
 const cliPath = fileURLToPath(new URL('../cli/codegrowth.js', import.meta.url));
 
@@ -21,11 +22,20 @@ function invokeCli(args, cwd, { debug = '', input = '' } = {}) {
 test('CLI reports invalid commands, options and missing history with exit code 2', (t) => {
   const repo = new FixtureRepo();
   t.after(() => repo.cleanup());
+  const limit = /codegrowth: --limit must be a whole number from 1 to 100/;
+  const threshold = /codegrowth: --threshold must be a whole number greater than 0/;
   const cases = [
     [['unknown-command'], /codegrowth: unknown command "unknown-command"/],
     [['snapshot', '--not-an-option'], /codegrowth: unknown option --not-an-option/],
     [['snapshot', '--by'], /codegrowth: option --by needs a value/],
     [['diff'], /codegrowth: usage: codegrowth diff <base> \[<head>\]/],
+    [['prune', '--limit', '-3'], limit],
+    [['prune', '--limit=0'], limit],
+    [['prune', '--limit', '1.5'], limit],
+    [['prune', '--limit', '101'], limit],
+    [['diff', 'HEAD~1', '--threshold', '-5'], threshold],
+    [['diff', 'HEAD~1', '--threshold=0'], threshold],
+    [['diff', 'HEAD~1', '--threshold', '1.5'], threshold],
     [['ai'], /codegrowth: the repository has no commits yet/],
     [['ai', '--cwd', join(repo.dir, 'missing')], /codegrowth: not a git repository:/],
     [['hook', 'unknown-event'], /codegrowth: unknown hook event "unknown-event"/],
@@ -37,6 +47,23 @@ test('CLI reports invalid commands, options and missing history with exit code 2
     assert.equal(stdout, '', args.join(' '));
     assert.match(stderr, diagnostic);
   }
+});
+
+test('prune and diff accept the numeric option boundaries', async (t) => {
+  const repo = new FixtureRepo();
+  t.after(() => repo.cleanup());
+  repo.commit(T0, { 'a.js': 'a\n' });
+  repo.commit(T0 + DAY, { 'a.js': 'a\nb\n', 'b.js': 'c\n' });
+
+  for (const [limit, expected] of [[1, 1], [100, 2]]) {
+    const result = await run(['prune', '--by', 'commit', '--json', `--limit=${limit}`], repo.dir);
+    assert.equal(result.code, 0, result.stderr);
+    assert.equal(JSON.parse(result.stdout).biggestAdditions.length, expected);
+  }
+
+  const result = await run(['diff', 'HEAD~1', '--json', '--threshold=1'], repo.dir);
+  assert.equal(result.code, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).over, true);
 });
 
 test('config prints the resolved configuration and diagnoses a missing explicit file', (t) => {

@@ -38,11 +38,12 @@ Commands:
                          --json                     print JSON
   prune                Suggest what to cut: duplicates, unreferenced files, unused
                        dependencies, biggest recent additions (never deletes)
-                         --limit <n>                items per section (default 10)
+                         --limit <n>                items per section (1-100; default 10)
                          --json                     print JSON
   diff <base> [<head>] Line growth between two commits (default head: HEAD)
                          --markdown                 PR-comment markdown
                          --threshold <lines>        flag growth at or above this
+                                                    many lines (minimum 1)
                          --fail                     exit 1 when over the threshold
                          --json                     print JSON
   ai                   How much of the recent growth came from Claude Code
@@ -137,6 +138,9 @@ export function takeSnapshot(argv, io, extra = {}) {
   if (opts.by && !['auto', 'ago', 'day', 'tag', 'week', 'month', 'commit'].includes(opts.by)) throw new Error('--by must be auto, ago, day, tag, week, month or commit');
   if (opts.points !== undefined && (!Number.isInteger(opts.points) || opts.points < 2 || opts.points > 52)) {
     throw new Error('--points must be a whole number from 2 to 52');
+  }
+  if (opts.limit !== undefined && (!Number.isInteger(opts.limit) || opts.limit < 1 || opts.limit > 100)) {
+    throw new Error('--limit must be a whole number from 1 to 100');
   }
   // A short status line on interactive terminals, erased once the numbers are in.
   const tty = !opts.json && io.stderr && io.stderr.isTTY;
@@ -350,6 +354,9 @@ const commands = {
     const { opts, positional } = parseArgs(argv, { ...COMMON, markdown: 'boolean', json: 'boolean', threshold: 'number', fail: 'boolean' });
     const cwd = opts.cwd || io.cwd;
     if (!positional[0]) throw new Error('usage: codegrowth diff <base> [<head>]');
+    if (opts.threshold !== undefined && (!Number.isInteger(opts.threshold) || opts.threshold < 1)) {
+      throw new Error('--threshold must be a whole number greater than 0');
+    }
     const config = loadConfig(cwd, opts.config);
     const d = diffCommits(repoRoot(cwd), config, positional[0], positional[1] || 'HEAD');
     const over = Boolean(opts.threshold) && d.delta.total >= opts.threshold;
