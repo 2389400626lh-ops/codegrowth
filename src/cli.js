@@ -3,7 +3,7 @@ import { startSession, loadSession, saveSession, endSession, measureSession, ses
 import { isGitRepo, hasCommits, isShallow } from './git.js';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadConfig, starterConfig, CONFIG_FILE } from './config.js';
+import { loadConfig, starterConfig, CONFIG_FILE, insideRepo } from './config.js';
 import { snapshot } from './snapshot.js';
 import { writeReadme, readmeStatus } from './readme.js';
 import { computeAlerts, formatAlerts } from './alerts.js';
@@ -301,6 +301,7 @@ const commands = {
   async readme(argv, io) {
     if (argv.includes('--decline')) return declineReadme(argv, io);
     const { snap, config, opts, cwd } = takeSnapshot(argv, io, { file: 'string', svg: 'boolean', chart: 'string', check: 'boolean' });
+    if (opts.file !== undefined && !insideRepo(opts.file)) throw new Error('--file must be a relative path inside the repository');
     if (opts.chart !== undefined && !['line', 'area'].includes(opts.chart)) throw new Error('--chart must be line or area');
     const root = repoRoot(cwd);
     warnShallow(snap, io);

@@ -30,10 +30,10 @@
       "additionalProperties": false,
       "patternProperties": { "^\\$": {} },
       "properties": {
-        "file": { "type": "string", "default": "README.md", "description": "Markdown file for the summary." },
+        "file": { "type": "string", "minLength": 1, "default": "README.md", "description": "Markdown file for the summary." },
         "sparkline": { "type": "boolean", "default": true, "description": "Include a chart." },
         "chart": { "type": "string", "enum": ["line", "area"], "default": "line", "description": "Draw separate lines or stacked areas." },
-        "svgDir": { "type": "string", "default": ".codegrowth", "description": "Directory for the SVG charts." },
+        "svgDir": { "type": "string", "minLength": 1, "default": ".codegrowth", "description": "Directory for the SVG charts." },
         "rows": { "type": "integer", "minimum": 1, "default": 5, "description": "Number of history rows to show." },
         "alerts": { "type": "boolean", "default": true, "description": "Show the top growth alert under the summary." },
         "offer": { "type": "boolean", "default": true, "description": "Offer to add the summary when it is missing." }

@@ -4,6 +4,7 @@ import { fmtNum, fmtPct, pctChange } from './format.js';
 import { growthChartSvg } from './sparkline.js';
 import { sinceReleaseText } from './since-release.js';
 import { unusualPoints } from './alerts.js';
+import { assertInsideRepoReal } from './config.js';
 
 export const START = '<!-- codegrowth:start -->';
 export const END = '<!-- codegrowth:end -->';
@@ -115,8 +116,11 @@ export function readmeStatus(root, config, file) {
 
 export function writeReadme(root, snap, config, { file, svg, chart, check = false, notes = [], sinceRelease = null } = {}) {
   const rc = config.readme;
-  const mdPath = join(root, file || findReadme(root, rc.file));
+  const mdRel = file || findReadme(root, rc.file);
+  assertInsideRepoReal(root, mdRel, file ? '--file' : '"readme.file"');
+  const mdPath = join(root, mdRel);
   const useSvg = svg ?? rc.sparkline;
+  if (useSvg) assertInsideRepoReal(root, rc.svgDir, '"readme.svgDir"');
   const changed = [];
 
   let sparkline = null;
