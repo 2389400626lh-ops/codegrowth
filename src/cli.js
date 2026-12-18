@@ -180,7 +180,13 @@ function declineReadme(argv, io) {
   const cwd = opts.cwd || io.cwd;
   const path = opts.config || join(cwd, CONFIG_FILE);
   let user = {};
-  if (existsSync(path)) user = JSON.parse(readFileSync(path, 'utf8'));
+  if (existsSync(path)) {
+    try {
+      user = JSON.parse(readFileSync(path, 'utf8'));
+    } catch (err) {
+      throw new Error(`could not read ${path}: ${err.message}`);
+    }
+  }
   user.readme = { ...(user.readme || {}), offer: false };
   writeFileSync(path, JSON.stringify(user, null, 2) + '\n');
   out(io, `saved "readme": { "offer": false } in ${relative(cwd, path) || path}`);
