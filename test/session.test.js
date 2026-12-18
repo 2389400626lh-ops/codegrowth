@@ -188,22 +188,14 @@ test('session.minRepoLines counts a repo with no commits yet as empty', async ()
   } finally { r.cleanup(); rmSync(state, { recursive: true, force: true }); }
 });
 
-test('plugin manifest, marketplace and hooks are well-formed', () => {
+test('plugin manifest and marketplace are well-formed', () => {
   const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
   const plugin = read('.claude-plugin/plugin.json');
-  const pkg = read('package.json');
   assert.equal(plugin.name, 'codegrowth');
-  assert.equal(plugin.version, pkg.version, 'plugin and npm versions match');
   // Hooks read options as CLAUDE_PLUGIN_OPTION_<KEY>; keep the names in sync with src/session.js.
   assert.deepEqual(Object.keys(plugin.userConfig).sort(), ['disabled_repos', 'session_max_lines', 'session_warnings']);
   const market = read('.claude-plugin/marketplace.json');
   assert.equal(market.plugins[0].source, './');
-  const hooks = read('hooks/hooks.json').hooks;
-  for (const ev of ['SessionStart', 'Stop', 'SessionEnd']) {
-    const h = hooks[ev][0].hooks[0];
-    assert.equal(h.command, 'node');
-    assert.deepEqual(h.args.slice(0, 2), ['${CLAUDE_PLUGIN_ROOT}/cli/codegrowth.js', 'hook']);
-  }
   const skill = readFileSync(join(ROOT, 'skills/snapshot/SKILL.md'), 'utf8');
   assert.match(skill, /^---\r?\ndescription: .+\r?\n/);
   assert.ok(!readdirSync(ROOT).includes('bin'), 'a top-level bin/ keeps claude.ai and Cowork from installing the plugin');

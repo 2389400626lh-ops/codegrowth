@@ -65,14 +65,12 @@ test('check, readme and the PR comment report growth since the last release', as
   } finally { r.cleanup(); }
 });
 
-test('check says so when there is no release yet; config is validated', async () => {
+test('check says so when there is no release yet', async () => {
   const r = new FixtureRepo();
   try {
     r.commit(T0, { '.codegrowth.json': CFG, 'a.py': lines(10) });
     r.commit(T0 + DAY, { 'b.py': lines(10) });
     assert.match((await run(['check'], r.dir)).stdout, /no release tags are reachable from HEAD yet/);
-    writeFileSync(join(r.dir, '.codegrowth.json'), JSON.stringify({ compareTo: 'tag' }));
-    assert.throws(() => loadConfig(r.dir), /"compareTo" must be "previous" or "last-release"/);
   } finally { r.cleanup(); }
 });
 

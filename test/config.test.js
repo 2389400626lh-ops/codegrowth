@@ -35,46 +35,38 @@ test('user config is deep-merged over defaults', () => {
 
 test('invalid config is reported clearly', () => {
   const dir = tmp();
+  const load = (config) => {
+    writeFileSync(join(dir, '.codegrowth.json'), typeof config === 'string' ? config : JSON.stringify(config));
+    return loadConfig(dir);
+  };
   try {
-    writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ by: 'year', categories: { vendor: [] } }));
-    assert.throws(() => loadConfig(dir), /"by" must be one of[\s\S]*unknown category "vendor"/);
-    writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ alerts: { disable: ['nope'] } }));
-    assert.throws(() => loadConfig(dir), /unknown alert "nope" in "alerts.disable"/);
-    writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ alerts: { disable: ['deps-jump'] } }));
-    assert.deepEqual(loadConfig(dir).alerts.disable, ['deps-jump']);
-    writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ session: { maxPct: 150 } }));
-    assert.throws(() => loadConfig(dir), /"session.maxPct" must be a number from 0 to 100/);
-    writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ readme: { chart: 'pie' } }));
-    assert.throws(() => loadConfig(dir), /"readme.chart" must be "line" or "area"/);
-    writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ readme: { chart: 'area' } }));
-    assert.equal(loadConfig(dir).readme.chart, 'area');
-    writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ session: { enabled: 'no' } }));
-    assert.throws(() => loadConfig(dir), /"session\.enabled" must be true or false/);
-    writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ session: { maxLines: 'lots' } }));
-    assert.throws(() => loadConfig(dir), /"session\.maxLines" must be a whole number of 1 or more/);
-    for (const bad of [-1, 2.5, '1000']) {
-      writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ session: { minRepoLines: bad } }));
-      assert.throws(() => loadConfig(dir), /"session\.minRepoLines" must be a whole number of 0 or more/);
+    for (const [config, message] of [
+      [{ by: 'year', categories: { vendor: [] } }, /"by" must be one of[\s\S]*unknown category "vendor"/],
+      [{ alerts: { disable: ['nope'] } }, /unknown alert "nope" in "alerts.disable"/],
+      [{ compareTo: 'tag' }, /"compareTo" must be "previous" or "last-release"/],
+      [{ session: { maxPct: 150 } }, /"session.maxPct" must be a number from 0 to 100/],
+      [{ session: { enabled: 'no' } }, /"session\.enabled" must be true or false/],
+      [{ session: { maxLines: 'lots' } }, /"session\.maxLines" must be a whole number of 1 or more/],
+      [{ session: { minRepoLines: -1 } }, /"session\.minRepoLines" must be a whole number of 0 or more/],
+      [{ session: { minRepoLines: 2.5 } }, /"session\.minRepoLines" must be a whole number of 0 or more/],
+      [{ session: { minRepoLines: '1000' } }, /"session\.minRepoLines" must be a whole number of 0 or more/],
+      [{ readme: { chart: 'pie' } }, /"readme.chart" must be "line" or "area"/],
+      [{ readme: { rows: -3 } }, /"readme\.rows" must be a whole number of 1 or more/],
+      [{ readme: { sparkline: 'yes' } }, /"readme\.sparkline" must be true or false/],
+      [{ readme: { alerts: 1 } }, /"readme\.alerts" must be true or false/],
+      [{ ai: { track: 'yes', days: 0 } }, /"ai.track" must be true or false[\s\S]*"ai.days" must be a whole number from 1 to 365/],
+      [{ maxFileBytes: 0 }, /"maxFileBytes" must be a positive number/],
+      [{ ignore: ['dist/', 42] }, /"ignore" entries must be strings/],
+      [{ poinst: 10 }, /unknown option "poinst" \(did you mean "points"\?\)/],
+      [{ completelyBogusKey: true }, /unknown option "completelyBogusKey"/],
+      ['{ nope', /could not read/],
+    ]) {
+      assert.throws(() => load(config), message, JSON.stringify(config));
     }
-    writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ session: { minRepoLines: 1000 } }));
-    assert.equal(loadConfig(dir).session.minRepoLines, 1000);
+    assert.deepEqual(load({ alerts: { disable: ['deps-jump'] } }).alerts.disable, ['deps-jump']);
+    assert.equal(load({ readme: { chart: 'area' } }).readme.chart, 'area');
+    assert.equal(load({ session: { minRepoLines: 1000 } }).session.minRepoLines, 1000);
     assert.equal(DEFAULT_CONFIG.session.minRepoLines, 0, 'off by default');
-    writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ readme: { rows: -3 } }));
-    assert.throws(() => loadConfig(dir), /"readme\.rows" must be a whole number of 1 or more/);
-    writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ readme: { sparkline: 'yes' } }));
-    assert.throws(() => loadConfig(dir), /"readme\.sparkline" must be true or false/);
-    writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ readme: { alerts: 1 } }));
-    assert.throws(() => loadConfig(dir), /"readme\.alerts" must be true or false/);
-    writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ maxFileBytes: 0 }));
-    assert.throws(() => loadConfig(dir), /"maxFileBytes" must be a positive number/);
-    writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ ignore: ['dist/', 42] }));
-    assert.throws(() => loadConfig(dir), /"ignore" entries must be strings/);
-    writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ poinst: 10 }));
-    assert.throws(() => loadConfig(dir), /unknown option "poinst" \(did you mean "points"\?\)/);
-    writeFileSync(join(dir, '.codegrowth.json'), JSON.stringify({ completelyBogusKey: true }));
-    assert.throws(() => loadConfig(dir), /unknown option "completelyBogusKey"/);
-    writeFileSync(join(dir, '.codegrowth.json'), '{ nope');
-    assert.throws(() => loadConfig(dir), /could not read/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -123,10 +115,7 @@ test('parseArgs handles values, aliases, negation and errors', () => {
   assert.throws(() => parseArgs(['--points'], spec), /needs a value/);
 });
 
-test('help, version and unknown commands', async () => {
-  assert.match((await run(['help'])).stdout, /Usage: codegrowth/);
+// help.test.js covers help; cli-diagnostics.test.js covers unknown commands.
+test('--version prints the version', async () => {
   assert.match((await run(['--version'])).stdout, /^\d+\.\d+\.\d+/);
-  const r = await run(['bogus']);
-  assert.equal(r.code, 2);
-  assert.match(r.stderr, /unknown command "bogus"/);
 });

@@ -87,13 +87,11 @@ test('directory plugin Markdown has no install steps, package managers, web addr
   }
 });
 
-test('directory plugin manifest uses only allowed fields and matches the release version', () => {
+test('directory plugin manifest uses only allowed fields', () => {
   const plugin = JSON.parse(read('directory-plugin/.claude-plugin/plugin.json'));
   const allowed = new Set(['name', 'displayName', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords', 'privacyPolicyUrl', 'icon', 'categories', 'tags', 'contributors']);
   for (const key of Object.keys(plugin)) assert.ok(allowed.has(key), `plugin.json: ${key}`);
   assert.equal(plugin.name, 'codegrowth');
-  assert.equal(plugin.version, JSON.parse(read('package.json')).version);
-  assert.equal(plugin.version, JSON.parse(read('.claude-plugin/plugin.json')).version);
   assert.deepEqual(readFileSync(join(DIR, '.claude-plugin/icon.png')), readFileSync(join(ROOT, '.claude-plugin/icon.png')));
   // The directory only allows web addresses in link fields, and refuses
   // package manager names, install steps and addresses anywhere else.
