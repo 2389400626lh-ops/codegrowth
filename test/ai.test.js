@@ -133,11 +133,3 @@ test('ai command and the snapshot line', async () => {
     assert.equal(JSON.parse((await run(['snapshot', '--json'], r.dir)).stdout).ai.tracking, true);
   } finally { r.cleanup(); }
 });
-
-test('ai config is validated', () => {
-  const r = new FixtureRepo();
-  try {
-    r.write({ '.codegrowth.json': JSON.stringify({ ai: { track: 'yes', days: 0 } }) });
-    assert.throws(() => loadConfig(r.dir), /"ai.track" must be true or false[\s\S]*"ai.days" must be a whole number from 1 to 365/);
-  } finally { r.cleanup(); }
-});

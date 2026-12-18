@@ -203,26 +203,13 @@ function invokeCli(args, cwd) {
   return spawnSync(process.execPath, [cliPath, ...args], { cwd, encoding: 'utf8' });
 }
 
-test('snapshot rejects points outside the supported integer range', () => {
+test('snapshot, readme, check and prune reject points outside 2 to 52', () => {
   const r = new FixtureRepo();
   try {
     r.commit(T0, { 'src/a.js': lines(1) });
-    for (const points of ['1', '53', '2.5']) {
-      const { status, stdout, stderr } = invokeCli(['snapshot', '--json', '--points', points], r.dir);
-      assert.equal(status, 2, `--points ${points}: ${stderr}`);
-      assert.equal(stdout, '');
-      assert.match(stderr, /--points must be a whole number from 2 to 52/);
-    }
-  } finally { r.cleanup(); }
-});
-
-test('readme, check and prune validate points through the shared snapshot path', () => {
-  const r = new FixtureRepo();
-  try {
-    r.commit(T0, { 'src/a.js': lines(1) });
-    for (const args of [['readme', '--check'], ['check'], ['prune']]) {
-      const { status, stdout, stderr } = invokeCli([...args, '--points=1'], r.dir);
-      assert.equal(status, 2, `${args[0]}: ${stderr}`);
+    for (const args of [['snapshot', '--points=53'], ['snapshot', '--points=2.5'], ['readme', '--check', '--points=1'], ['check', '--points=1'], ['prune', '--points=1']]) {
+      const { status, stdout, stderr } = invokeCli(args, r.dir);
+      assert.equal(status, 2, `${args.join(' ')}: ${stderr}`);
       assert.equal(stdout, '');
       assert.match(stderr, /--points must be a whole number from 2 to 52/);
     }

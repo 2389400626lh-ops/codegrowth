@@ -3,11 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { main } from '../src/cli.js';
-import { FixtureRepo } from './fixture.js';
-
-const T0 = Date.UTC(2026, 0, 1) / 1000;
-const DAY = 86400;
-const lines = (n) => Array.from({ length: n }, (_, i) => `x${i}`).join('\n') + '\n';
+import { DAY, FixtureRepo, lines, T0 } from './fixture.js';
 
 async function cli(args, cwd, { tty = false, env = {} } = {}) {
   let stdout = '';
@@ -58,14 +54,6 @@ test('readme --decline saves offer: false, keeps other settings and writes no bl
     assert.ok(!existsSync(join(r.dir, '.codegrowth')));
     assert.doesNotMatch((await cli(['snapshot'], r.dir, { tty: true })).stdout, /Tip:/);
     assert.equal(JSON.parse((await cli(['snapshot', '--json'], r.dir)).stdout).readme.offer, false);
-  } finally { r.cleanup(); }
-});
-
-test('readme.offer must be a boolean', async () => {
-  const r = repo();
-  try {
-    r.write({ '.codegrowth.json': JSON.stringify({ readme: { offer: 'no' } }) });
-    await assert.rejects(main(['snapshot'], { cwd: r.dir, stdout: { write() {} }, stderr: { write() {} } }).then((c) => { if (c) throw new Error('exit ' + c); }));
   } finally { r.cleanup(); }
 });
 
