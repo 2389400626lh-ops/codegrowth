@@ -153,6 +153,7 @@ Run `codegrowth init` to create `.codegrowth.json` in the repo root. Editors can
   "by": "auto",
   "compareTo": "previous",
   "ignore": ["fixtures/", "*.snap"],
+  "gitattributes": true,
   "categories": { "tests": ["qa/**"], "source": [], "docs": [], "config": [] },
   "readme": { "file": "README.md", "sparkline": true, "chart": "line", "rows": 5, "alerts": true, "offer": true },
   "alerts": {
@@ -169,6 +170,8 @@ Run `codegrowth init` to create `.codegrowth.json` in the repo root. Editors can
   "ai": { "track": false, "days": 7 }
 }
 ```
+
+Set `"gitattributes": false` to ignore Linguist rules. By default, snapshots and diffs read root and nested `.gitattributes` files from each commit; `prune` reads the working tree. Explicit ignore and category globs take priority.
 
 The [usage guide](docs/usage.md#configuration-recipes) has recipes for common changes, and the [schema](schema/codegrowth.schema.json) describes every key.
 
@@ -212,8 +215,8 @@ codegrowth reads each file straight from git (`git ls-tree` and `git cat-file`),
 ## Troubleshooting
 
 - **History starts too recently.** Run `git rev-parse --is-shallow-repository` to check the clone. If it prints `true`, run `git fetch --unshallow` locally. In GitHub Actions, set `fetch-depth: 0` on the checkout step as shown in the [workflow example](#github-action).
-- **Generated files are counted.** Add their paths to `ignore` in [.codegrowth.json](#configuration), for example `"ignore": ["src/generated/"]`.
-- **Session hooks are quiet.** Check that `node --version` reports 22 or newer in the terminal that starts Claude Code, and that `/hooks` lists the plugin's hooks.
+- **Generated files are counted.** Mark their paths as `linguist-generated` in `.gitattributes` (for example, `src/generated/** linguist-generated`), or add them to `ignore` in [.codegrowth.json](#configuration), for example `"ignore": ["src/generated/"]`.
+- **Session hooks are quiet.** Check that `node --version` reports 20 or newer in the terminal that starts Claude Code, and that `/hooks` lists the plugin's hooks.
 - **`readme --check` reports a stale block.** Relative history points shift as time passes. Run `npx codegrowth readme` and commit the result.
 - **`prune` flags something that is used.** Keep it and [report a false positive](https://github.com/nolawi/codegrowth/issues/new?template=false_positive.yml).
 

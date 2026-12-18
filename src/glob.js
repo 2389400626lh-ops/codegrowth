@@ -11,8 +11,9 @@
 
 const cache = new Map();
 
-export function globToRegExp(pattern) {
-  const hit = cache.get(pattern);
+export function globToRegExp(pattern, descendants = true) {
+  const key = (descendants ? "tree:" : "exact:") + pattern;
+  const hit = cache.get(key);
   if (hit) return hit;
 
   let p = pattern.trim().replace(/\\/g, '/');
@@ -45,8 +46,8 @@ export function globToRegExp(pattern) {
     }
   }
 
-  const rx = new RegExp(`^${anchored ? '' : '(?:.*/)?'}${re}(?:/.*)?$`);
-  cache.set(pattern, rx);
+  const rx = new RegExp(`^${anchored ? '' : '(?:.*/)?'}${re}${descendants ? '(?:/.*)?' : ''}$`);
+  cache.set(key, rx);
   return rx;
 }
 

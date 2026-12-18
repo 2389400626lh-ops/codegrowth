@@ -51,13 +51,16 @@ export function isCodeFile(path) {
 }
 
 // Returns "source" | "tests" | "docs" | "config" | null (skipped).
-export function classify(path, config) {
+export function classify(path, config, attrs) {
   if (matchesAny(path, config.ignore)) return null;
   const cats = config.categories || {};
   for (const cat of CATEGORIES) {
     if (matchesAny(path, cats[cat])) return cat;
   }
-  if (matchesAny(path, BUILTIN_SKIP)) return null;
+  if (attrs?.['linguist-generated'] === true || attrs?.['linguist-vendored'] === true) return null;
+  if (attrs?.['linguist-documentation'] === true) return 'docs';
+  const overrideSkip = attrs?.['linguist-generated'] === false || attrs?.['linguist-vendored'] === false;
+  if (!overrideSkip && matchesAny(path, BUILTIN_SKIP)) return null;
   if (matchesAny(path, TEST_PATTERNS)) return 'tests';
   if (matchesAny(path, DOC_PATTERNS)) return 'docs';
   const base = path.slice(path.lastIndexOf('/') + 1);

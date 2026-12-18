@@ -241,3 +241,17 @@ test('snapshot accepts both points boundaries', async () => {
     }
   } finally { r.cleanup(); }
 });
+
+test('snapshot reads the attributes from each measured commit', () => {
+  const r = new FixtureRepo();
+  try {
+    r.commit(T0, { 'gen/output.js': lines(5), 'site/sample.js': lines(2) });
+    r.commit(T0 + DAY, { '.gitattributes': 'gen/** linguist-generated\nsite/** linguist-documentation\n' });
+    r.write({ '.gitattributes': '*.js -linguist-generated -linguist-documentation\n' });
+    const options = { by: 'commit', points: 2 };
+    const snap = snapshot(r.dir, DEFAULT_CONFIG, options);
+    assert.deepEqual(snap.points.map(({ totals }) => [totals.source, totals.docs]), [[7, 0], [0, 2]]);
+    assert.deepEqual(snapshot(r.dir, { ...DEFAULT_CONFIG, gitattributes: false }, options)
+      .points.map(({ totals }) => totals.source), [7, 7]);
+  } finally { r.cleanup(); }
+});
