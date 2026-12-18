@@ -7,9 +7,15 @@ import { DAY, FixtureRepo, lines, T0 } from './fixture.js';
 
 async function cli(args, cwd, { tty = false, env = {} } = {}) {
   let stdout = '';
-  const io = { cwd, env, stdout: { isTTY: tty, write: (s) => { stdout += s; } }, stderr: { write: () => {} } };
+  let stderr = '';
+  const io = {
+    cwd,
+    env,
+    stdout: { isTTY: tty, write: (s) => { stdout += s; } },
+    stderr: { write: (s) => { stderr += s; } },
+  };
   const code = await main(args, io);
-  return { code, stdout };
+  return { code, stdout, stderr };
 }
 
 function repo() {
@@ -54,6 +60,21 @@ test('readme --decline saves offer: false, keeps other settings and writes no bl
     assert.ok(!existsSync(join(r.dir, '.codegrowth')));
     assert.doesNotMatch((await cli(['snapshot'], r.dir, { tty: true })).stdout, /Tip:/);
     assert.equal(JSON.parse((await cli(['snapshot', '--json'], r.dir)).stdout).readme.offer, false);
+  } finally { r.cleanup(); }
+});
+
+test('readme --decline names a broken config file and leaves it unchanged', async () => {
+  const r = repo();
+  try {
+    const cfgPath = join(r.dir, '.codegrowth.json');
+    r.write({ '.codegrowth.json': '{bad' });
+    await assert.rejects(() => cli(['readme', '--decline'], r.dir), /could not read .*\.codegrowth\.json:/);
+    assert.equal(readFileSync(cfgPath, 'utf8'), '{bad');
+
+    const otherPath = join(r.dir, 'other.json');
+    r.write({ 'other.json': '{broken' });
+    await assert.rejects(() => cli(['readme', '--decline', '-c', otherPath], r.dir), /could not read .*other\.json:/);
+    assert.equal(readFileSync(otherPath, 'utf8'), '{broken');
   } finally { r.cleanup(); }
 });
 
