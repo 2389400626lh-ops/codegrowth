@@ -31,6 +31,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- `codegrowth readme --decline` now names the config file when `.codegrowth.json` (or `-c <file>`) cannot be read or parsed, matching `loadConfig`, and leaves the file untouched (#217).
 - Numbers from 999,500 to 999,999 now show as `1M` instead of `1000k` in tables and the README (#188).
 
 ## [0.3.0] - 2026-12-10
